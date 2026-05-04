@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+* {
+    box-sizing: border-box;
+}
+
+@font-face {
+    font-family: "Montserrat";
+    src: url("fonts/Montserrat-VariableFont_wght.ttf");
+}
+
+@font-face {
+    font-family: "CormorantGaramond";
+    src: url("fonts/CormorantGaramond-VariableFont_wght.ttf");
+}
+
+@theme {
+    --font-cormorant:
+        "CormorantGaramond", "Montserrat", ui-sans-serif, system-ui;
+}
+
+@theme inline {
+    --color-foreground: var(--foreground);
+    --color-terracotta: var(--terracotta);
+    --color-gold: var(--gold);
+}
+
+@layer base {
+    :root {
+        --foreground: oklch(0.3397 0.1209 253.59);
+        --terracotta: oklch(0.5832 0.1421 36.34);
+        --gold: oklch(0.6863 0.1287 72.83);
+    }
+}
+
+html,
+body,
+#app {
+    min-height: 100%;
+}
+
+html {
+    font-family: "Montserrat";
+    color: var(--foreground);
+}
+
+body {
+    margin: 0;
+    position: relative;
+}
+
+/* https://base-ui.com/react/overview/quick-start */
+
+.root {
+    isolation: isolate;
+}
