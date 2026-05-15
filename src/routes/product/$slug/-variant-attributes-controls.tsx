@@ -11,11 +11,13 @@ type Option = { value: string; state: OptionState }
 export function VariantAttributesControls({
     value,
     onChange,
+    onHoverValue,
     attributeName,
     options,
 }: {
     value: string,
     onChange: (value: string) => void,
+    onHoverValue?: (value: string) => void,
     attributeName: VariantAttribute["attributeName"],
     options: Option[]
 }) {
@@ -24,14 +26,16 @@ export function VariantAttributesControls({
         return <VariantColorSwatch
             options={options}
             selected={value}
-            onSelect={onChange} />
+            onSelect={onChange}
+            onHover={onHoverValue} />
     }
 
     if (attributeName === 'size') {
         return <SizePicker
             options={options}
             selected={value}
-            onSelect={onChange} />
+            onSelect={onChange}
+            onHover={onHoverValue} />
     }
 
     return null
@@ -52,11 +56,13 @@ const colorMaps = [
 function VariantColorSwatch({
     options,
     selected,
-    onSelect
+    onSelect,
+    onHover,
 }: {
     options: Option[]
     selected: string,
     onSelect: (id: string) => void
+    onHover?: (id: string) => void
 }) {
     return <div>
         <div className="flex items-baseline justify-between">
@@ -75,6 +81,8 @@ function VariantColorSwatch({
                     key={c.label}
                     type="button"
                     onClick={() => onSelect(c.label)}
+                    onPointerEnter={onHover ? () => onHover(c.label) : undefined}
+                    onFocus={onHover ? () => onHover(c.label) : undefined}
                     aria-label={c.label}
                     aria-pressed={isSelected}
                     title={isCross ? `${c.label} — switches size to match` : c.label}
@@ -103,10 +111,12 @@ function VariantColorSwatch({
 function SizePicker({
     selected,
     onSelect,
+    onHover,
     options
 }: {
     selected: string,
     onSelect: (id: string) => void
+    onHover?: (id: string) => void
     options: Option[]
 }) {
     return (
@@ -126,6 +136,8 @@ function SizePicker({
                             size="lg"
                             className={cn('px-6', isCross && 'text-muted-foreground line-through')}
                             onClick={() => onSelect(option.value)}
+                            onPointerEnter={onHover ? () => onHover(option.value) : undefined}
+                            onFocus={onHover ? () => onHover(option.value) : undefined}
                             title={isCross ? `${option.value} — switches color to match` : option.value}
                         >
                             {option.value}

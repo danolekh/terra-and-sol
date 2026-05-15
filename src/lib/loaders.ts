@@ -1,12 +1,17 @@
 import { createServerFn } from "@tanstack/react-start";
 import * as z from "zod";
+import type { AssetVariant } from "#/db/schema";
 import { withDb } from "#/db/with-db";
-import { mediaUrl } from "#/lib/media";
+import { defaultSrc, imageSrcSet } from "#/lib/media";
 import {
   attrsToRecord,
   pickImage,
   type ImageRole,
 } from "#/lib/variant-match";
+
+// The `src` attribute we bake at the loader. The browser actually picks
+// from `srcset`/`sizes`; this is just the fallback + preload anchor.
+const DEFAULT_PREFERRED_WIDTH = 720;
 
 const imageWith = {
   asset: true,
@@ -21,7 +26,9 @@ type RawImage = {
     storageKey: string;
     altText: string;
     blurhash: string | null;
+    blurDataUri: string | null;
     dominantColorHex: string | null;
+    variants: AssetVariant[];
     width: number;
     height: number;
   };
@@ -34,9 +41,10 @@ type RawImage = {
 };
 
 export type CardImage = {
-  url: string;
+  src: string;
+  srcSet: string;
   alt: string;
-  blurhash: string | null;
+  blurDataUri: string | null;
   dominantColorHex: string | null;
   width: number;
   height: number;
@@ -55,13 +63,15 @@ export type ProductImage = CardImage & {
 };
 
 function flattenImage(img: RawImage): ProductImage {
+  const { storageKey, variants } = img.asset;
   return {
     id: img.id,
     role: img.role,
     position: img.position,
-    url: mediaUrl(img.asset.storageKey),
+    src: defaultSrc(storageKey, variants, DEFAULT_PREFERRED_WIDTH),
+    srcSet: imageSrcSet(variants),
     alt: img.asset.altText,
-    blurhash: img.asset.blurhash,
+    blurDataUri: img.asset.blurDataUri,
     dominantColorHex: img.asset.dominantColorHex,
     width: img.asset.width,
     height: img.asset.height,
@@ -72,9 +82,10 @@ function flattenImage(img: RawImage): ProductImage {
 function toCardImage(img: ProductImage | null): CardImage | null {
   if (!img) return null;
   return {
-    url: img.url,
+    src: img.src,
+    srcSet: img.srcSet,
     alt: img.alt,
-    blurhash: img.blurhash,
+    blurDataUri: img.blurDataUri,
     dominantColorHex: img.dominantColorHex,
     width: img.width,
     height: img.height,

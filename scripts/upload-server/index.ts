@@ -7,8 +7,14 @@ import { Hono } from "hono";
 import { getRequestListener } from "@hono/node-server";
 import { createServer as createViteServer } from "vite";
 
-import { ensureBucket, putObject, S3_BUCKET, S3_ENDPOINT } from "./lib/s3";
-import { probeImage } from "./lib/image";
+import {
+  ensureBucket,
+  putObject,
+  putVariants,
+  S3_BUCKET,
+  S3_ENDPOINT,
+} from "./lib/s3";
+import { generateVariants, probeImage } from "./lib/image";
 import {
   listProducts,
   listProductFilters,
@@ -100,7 +106,12 @@ api.post("/upload", async (c) => {
   }
 
   const key = `products/${productSlug}/${crypto.randomUUID()}.${probed.ext}`;
-  await putObject(key, buf, probed.mimeType);
+
+  const variantDrafts = await generateVariants(buf, probed.width);
+  const [, variants] = await Promise.all([
+    putObject(key, buf, probed.mimeType),
+    putVariants(key, variantDrafts),
+  ]);
 
   const result = await createProductImage({
     productId,
@@ -114,7 +125,9 @@ api.post("/upload", async (c) => {
       height: probed.height,
       bytes: probed.bytes,
       blurhash: probed.blurhash,
+      blurDataUri: probed.blurDataUri,
       dominantColorHex: probed.dominantColorHex,
+      variants,
       altText,
       aiPrompt,
       aiModel,

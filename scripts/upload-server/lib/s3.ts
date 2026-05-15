@@ -4,7 +4,9 @@ import {
   CreateBucketCommand,
   PutObjectCommand,
   PutBucketPolicyCommand,
+  GetObjectCommand,
 } from "@aws-sdk/client-s3";
+import type { AssetVariant } from "#/db/schema";
 
 function env(name: string): string {
   const v = process.env[name];
@@ -76,4 +78,58 @@ export async function putObject(
       ContentType: contentType,
     }),
   );
+}
+
+/**
+ * Resolve a sibling key for a resized variant. Naming convention:
+ *   products/foo/<uuid>.png  →  products/foo/<uuid>_w240.webp
+ *
+ * The `_w` prefix avoids collisions with filenames already ending in
+ * digits. Variants are always webp regardless of the original extension.
+ */
+export function variantKeyFor(originalKey: string, width: number): string {
+  const lastDot = originalKey.lastIndexOf(".");
+  const stem = lastDot >= 0 ? originalKey.slice(0, lastDot) : originalKey;
+  return `${stem}_w${width}.webp`;
+}
+
+/**
+ * Upload every variant in parallel and return the array of records ready
+ * to be stored in media_assets.variants.
+ */
+export async function putVariants(
+  originalKey: string,
+  drafts: Array<{ width: number; bytes: number; format: "webp"; buffer: Buffer }>,
+): Promise<AssetVariant[]> {
+  const records = await Promise.all(
+    drafts.map(async (d) => {
+      const key = variantKeyFor(originalKey, d.width);
+      await putObject(key, d.buffer, "image/webp");
+      const variant: AssetVariant = {
+        width: d.width,
+        format: d.format,
+        key,
+        bytes: d.bytes,
+      };
+      return variant;
+    }),
+  );
+  return records.sort((a, b) => a.width - b.width);
+}
+
+/**
+ * Fetch the raw bytes of an object. Used by the backfill script to read the
+ * original asset and re-encode missing variants.
+ */
+export async function getObjectBytes(key: string): Promise<Buffer> {
+  const res = await s3.send(
+    new GetObjectCommand({ Bucket: S3_BUCKET, Key: key }),
+  );
+  if (!res.Body) throw new Error(`empty body for ${key}`);
+  // res.Body is a stream in node — collect it.
+  const chunks: Buffer[] = [];
+  for await (const chunk of res.Body as AsyncIterable<Buffer | Uint8Array>) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  return Buffer.concat(chunks);
 }
