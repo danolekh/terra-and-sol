@@ -15,12 +15,12 @@
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
     "db:pull": "drizzle-kit pull",
-    "db:studio": "drizzle-kit studio"
+    "db:studio": "drizzle-kit studio",
+    "upload:dev": "tsx scripts/upload-server/index.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
     "@cloudflare/vite-plugin": "^1.26.0",
-    "@strapi/client": "^1.6.1",
     "@tailwindcss/vite": "^4.1.18",
     "@tanstack/react-devtools": "latest",
     "@tanstack/react-form": "latest",
@@ -31,8 +31,9 @@
     "@tanstack/router-plugin": "^1.132.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "drizzle-kit": "^0.31.9",
-    "drizzle-orm": "^0.45.1",
+    "drizzle-kit": "1.0.0-beta.22",
+    "drizzle-orm": "1.0.0-beta.22",
+    "embla-carousel-react": "^8.6.0",
     "lucide-react": "^0.545.0",
     "pg": "^8.16.3",
     "react": "^19.2.0",
@@ -45,6 +46,8 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@aws-sdk/client-s3": "^3.1046.0",
+    "@hono/node-server": "^2.0.2",
     "@tailwindcss/typography": "^0.5.16",
     "@tanstack/devtools-vite": "latest",
     "@testing-library/dom": "^10.4.1",
@@ -54,10 +57,13 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.0.1",
+    "blurhash": "^2.0.5",
     "dotenv": "^17.3.1",
+    "hono": "^4.12.18",
     "jsdom": "^28.1.0",
+    "sharp": "^0.34.5",
     "tsx": "^4.21.0",
-    "typescript": "^6.0.2",
+    "typescript": "^6.0.3",
     "vite": "^8.0.0",
     "vitest": "^4.1.5",
     "wrangler": "^4.70.0"
@@ -65,7 +71,8 @@
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild",
-      "lightningcss"
+      "lightningcss",
+      "sharp"
     ]
   }
 }

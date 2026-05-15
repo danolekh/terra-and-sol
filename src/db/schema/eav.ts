@@ -60,6 +60,9 @@ export const variantAttributes = pgTable(
   ],
 );
 
+export type VariantAttribute = typeof variantAttributes.$inferInsert;
+export type NewVariantAttribute = typeof productAttributes.$inferSelect;
+
 export const categoryAttributes = pgTable(
   "category_attributes",
   {

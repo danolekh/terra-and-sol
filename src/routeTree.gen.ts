@@ -10,33 +10,89 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CollectionIndexRouteImport } from './routes/collection/index'
+import { Route as CollectionAllRouteImport } from './routes/collection/all'
+import { Route as CollectionSlugRouteImport } from './routes/collection/$slug'
+import { Route as ProductSlugIndexRouteImport } from './routes/product/$slug/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CollectionIndexRoute = CollectionIndexRouteImport.update({
+  id: '/collection/',
+  path: '/collection/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollectionAllRoute = CollectionAllRouteImport.update({
+  id: '/collection/all',
+  path: '/collection/all',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CollectionSlugRoute = CollectionSlugRouteImport.update({
+  id: '/collection/$slug',
+  path: '/collection/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductSlugIndexRoute = ProductSlugIndexRouteImport.update({
+  id: '/product/$slug/',
+  path: '/product/$slug/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/collection/$slug': typeof CollectionSlugRoute
+  '/collection/all': typeof CollectionAllRoute
+  '/collection/': typeof CollectionIndexRoute
+  '/product/$slug/': typeof ProductSlugIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/collection/$slug': typeof CollectionSlugRoute
+  '/collection/all': typeof CollectionAllRoute
+  '/collection': typeof CollectionIndexRoute
+  '/product/$slug': typeof ProductSlugIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/collection/$slug': typeof CollectionSlugRoute
+  '/collection/all': typeof CollectionAllRoute
+  '/collection/': typeof CollectionIndexRoute
+  '/product/$slug/': typeof ProductSlugIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/collection/$slug'
+    | '/collection/all'
+    | '/collection/'
+    | '/product/$slug/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/collection/$slug'
+    | '/collection/all'
+    | '/collection'
+    | '/product/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/collection/$slug'
+    | '/collection/all'
+    | '/collection/'
+    | '/product/$slug/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CollectionSlugRoute: typeof CollectionSlugRoute
+  CollectionAllRoute: typeof CollectionAllRoute
+  CollectionIndexRoute: typeof CollectionIndexRoute
+  ProductSlugIndexRoute: typeof ProductSlugIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +104,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/collection/': {
+      id: '/collection/'
+      path: '/collection'
+      fullPath: '/collection/'
+      preLoaderRoute: typeof CollectionIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collection/all': {
+      id: '/collection/all'
+      path: '/collection/all'
+      fullPath: '/collection/all'
+      preLoaderRoute: typeof CollectionAllRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/collection/$slug': {
+      id: '/collection/$slug'
+      path: '/collection/$slug'
+      fullPath: '/collection/$slug'
+      preLoaderRoute: typeof CollectionSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product/$slug/': {
+      id: '/product/$slug/'
+      path: '/product/$slug'
+      fullPath: '/product/$slug/'
+      preLoaderRoute: typeof ProductSlugIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CollectionSlugRoute: CollectionSlugRoute,
+  CollectionAllRoute: CollectionAllRoute,
+  CollectionIndexRoute: CollectionIndexRoute,
+  ProductSlugIndexRoute: ProductSlugIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

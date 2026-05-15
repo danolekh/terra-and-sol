@@ -23,6 +23,10 @@
     --color-foreground: var(--foreground);
     --color-terracotta: var(--terracotta);
     --color-gold: var(--gold);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-border: var(--border);
+
 }
 
 @layer base {
@@ -30,6 +34,9 @@
         --foreground: oklch(0.3397 0.1209 253.59);
         --terracotta: oklch(0.5832 0.1421 36.34);
         --gold: oklch(0.6863 0.1287 72.83);
+        --muted: oklch(0.97 0 0);
+        --muted-foreground: oklch(0.556 0 0);
+        --border: oklch(0.922 0 0);
     }
 }
 

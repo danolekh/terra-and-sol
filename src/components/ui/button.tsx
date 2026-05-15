@@ -7,13 +7,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 w-fit active:not-aria-[haspopup]:translate-y-px",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 w-fit active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
+        default:
+          "bg-white border-foreground/20 text-foreground hover:bg-foreground/5",
+        primary:
+          "bg-foreground text-white border-foreground hover:bg-foreground/90",
         action:
           "bg-terracotta text-white uppercase tracking-widest rounded-none",
+        gold: "!rounded-full bg-white text-gold border-gold hover:bg-gold/90 hover:text-white",
+        ghost:
+          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
       },
       size: {
         action:
@@ -39,7 +45,7 @@ export const buttonVariants = cva(
 );
 
 export interface ButtonProps
-  extends BaseButtonProps, VariantProps<typeof buttonVariants> {}
+  extends BaseButtonProps, VariantProps<typeof buttonVariants> { }
 
 export function Button({
   className,

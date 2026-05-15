@@ -3,5 +3,15 @@
   "name": "tanstack-start-app",
   "compatibility_date": "2025-09-02",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry"
+  "main": "@tanstack/react-start/server-entry",
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "REPLACE_WITH_HYPERDRIVE_ID",
+      "localConnectionString": "postgres://postgres:example@localhost:5432/postgres"
+    }
+  ],
+  "vars": {
+    "MEDIA_BASE_URL": "http://localhost:9000/terra-sol-media"
+  }
 }
