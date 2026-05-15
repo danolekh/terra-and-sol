@@ -16,7 +16,8 @@
     "db:push": "drizzle-kit push",
     "db:pull": "drizzle-kit pull",
     "db:studio": "drizzle-kit studio",
-    "upload:dev": "tsx scripts/upload-server/index.ts"
+    "upload:dev": "tsx scripts/upload-server/index.ts",
+    "upload:backfill": "tsx scripts/upload-server/backfill.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",

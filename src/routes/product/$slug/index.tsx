@@ -15,18 +15,23 @@ import { Button } from '#/components/ui/button'
 import { cn } from '#/lib/utils'
 import { getProductData, type ProductImage } from '#/lib/loaders'
 import {
+  attrsToRecord,
   countMatching,
   matchesAll,
   matchingAndSortedImages,
   normalizeAttrValue,
+  pickImage,
   variantAttrValue,
 } from '#/lib/variant-match'
+import { preloadImage } from '#/lib/preload'
 import { pdpSearchSchema } from '#/lib/validations/product'
 import {
   VariantAttributesControls,
   SELECTABLE_ATTRIBUTES,
   type SelectableAttribute,
 } from './-variant-attributes-controls'
+
+const PDP_MAIN_SIZES = "(max-width: 1024px) 100vw, 720px"
 
 export const Route = createFileRoute('/product/$slug/')({
   validateSearch: pdpSearchSchema,
@@ -36,6 +41,26 @@ export const Route = createFileRoute('/product/$slug/')({
     if (!product) throw notFound();
 
     return product
+  },
+  head: ({ loaderData }) => {
+    if (!loaderData) return {};
+    const main = pickImage(
+      loaderData.images,
+      "hero",
+      attrsToRecord(loaderData.frontVariant.attributes),
+    );
+    if (!main?.srcSet) return {};
+    return {
+      links: [
+        {
+          rel: "preload",
+          as: "image",
+          imagesrcset: main.srcSet,
+          imagesizes: PDP_MAIN_SIZES,
+          fetchpriority: "high",
+        },
+      ],
+    };
   },
   component: PdpPage,
 })
@@ -139,6 +164,19 @@ function PdpPage() {
     setActiveImage(0)
   }, [visibleImages.length, firstVisibleId])
 
+  // Hover prefetch: pre-warm the image the variant pill would swap us to.
+  const handleHoverValue = React.useCallback(
+    (name: SelectableAttribute, value: string) => {
+      if (selectedAttributes[name] === value) return
+      const next = { ...selectedAttributes, [name]: value }
+      const target = pickImage(product.images, "hero", next)
+      if (target?.srcSet) {
+        preloadImage(target.srcSet, PDP_MAIN_SIZES)
+      }
+    },
+    [product.images, selectedAttributes],
+  )
+
   return (
     <main className="relative min-h-screen bg-white">
       <Header />
@@ -183,6 +221,7 @@ function PdpPage() {
                   attributeName={name}
                   options={attributeNamesToOptions[name]}
                   onChange={(value) => selectAttribute(name, value)}
+                  onHoverValue={(value) => handleHoverValue(name, value)}
                   value={selectedAttributes[name]}
                 />
               ))
@@ -229,6 +268,14 @@ function Breadcrumbs({
       <span className="text-foreground">{productName}</span>
     </nav>
   )
+}
+
+function imageBackgroundStyle(img: ProductImage): React.CSSProperties {
+  return {
+    backgroundImage: img.blurDataUri ? `url(${img.blurDataUri})` : undefined,
+    backgroundColor: img.dominantColorHex ?? undefined,
+    backgroundSize: 'cover',
+  }
 }
 
 function ImageGallery({
@@ -282,10 +329,12 @@ function ImageGallery({
                   ? 'ring-2 ring-foreground ring-offset-2'
                   : 'opacity-80 hover:opacity-100',
               )}
-              style={img.dominantColorHex ? { backgroundColor: img.dominantColorHex } : undefined}
+              style={imageBackgroundStyle(img)}
             >
               <img
-                src={img.url}
+                src={img.src}
+                width={64}
+                height={64}
                 alt={img.alt}
                 loading="lazy"
                 decoding="async"
@@ -297,10 +346,14 @@ function ImageGallery({
       </div>
       <div
         className="aspect-4/5 w-full overflow-hidden rounded-2xl"
-        style={active.dominantColorHex ? { backgroundColor: active.dominantColorHex } : undefined}
+        style={imageBackgroundStyle(active)}
       >
         <img
-          src={active.url}
+          src={active.src}
+          srcSet={active.srcSet || undefined}
+          sizes={active.srcSet ? PDP_MAIN_SIZES : undefined}
+          width={active.width}
+          height={active.height}
           alt={active.alt}
           loading="eager"
           fetchPriority="high"

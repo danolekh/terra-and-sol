@@ -2,7 +2,11 @@ import { Plus } from "lucide-react";
 import { Button } from "#/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
-import type { MediaAsset, Product, Variant } from "#/db/schema";
+import type { Product, Variant } from "#/db/schema";
+import { preloadImage } from "#/lib/preload";
+
+const CARD_SIZES = "(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 320px";
+const PDP_HERO_SIZES = "(max-width: 1024px) 100vw, 720px";
 
 export type ProductVariant = "standard" | "featured";
 
@@ -103,8 +107,11 @@ interface ProductCardProps {
 
   {
     image?: string;
+    srcSet?: string;
+    width?: number;
+    height?: number;
     altText?: string;
-    blurhash?: string | null;
+    blurDataUri?: string | null;
     dominantColorHex?: string | null;
     variant: ProductVariant;
   };
@@ -112,14 +119,24 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, className }: ProductCardProps) {
+  const handlePointerEnter = () => {
+    if (product.srcSet) preloadImage(product.srcSet, PDP_HERO_SIZES);
+  };
+
   return (
     <div
       className={cn(
         "group relative overflow-hidden rounded-xl bg-white shadow-sm",
         className,
       )}
+      onPointerEnter={handlePointerEnter}
     >
-      <Link to="/product/$slug" params={{ slug: product.slug }} className="cursor-pointer">
+      <Link
+        to="/product/$slug"
+        params={{ slug: product.slug }}
+        preload="intent"
+        className="cursor-pointer"
+      >
         <div
           className={cn(
             "aspect-4/3 w-full"
@@ -128,10 +145,20 @@ export function ProductCard({ product, className }: ProductCardProps) {
           {product.image && (
             <img
               src={product.image}
+              srcSet={product.srcSet || undefined}
+              sizes={product.srcSet ? CARD_SIZES : undefined}
+              width={product.width}
+              height={product.height}
               alt={product.altText ?? product.name}
               loading="lazy"
               decoding="async"
-              style={product.dominantColorHex ? { backgroundColor: product.dominantColorHex } : undefined}
+              style={{
+                backgroundImage: product.blurDataUri
+                  ? `url(${product.blurDataUri})`
+                  : undefined,
+                backgroundColor: product.dominantColorHex ?? undefined,
+                backgroundSize: 'cover',
+              }}
               className="h-full w-full object-cover"
             />
           )}

@@ -3,6 +3,7 @@ import {
   mediaAssets,
   productImages,
   productImageFilters,
+  type AssetVariant,
 } from "#/db/schema";
 import { db } from "./db";
 
@@ -27,7 +28,9 @@ export type CreateImageInput = {
     height: number;
     bytes: number;
     blurhash: string;
+    blurDataUri: string;
     dominantColorHex: string;
+    variants: AssetVariant[];
     altText: string;
     aiPrompt: string | null;
     aiModel: string | null;
@@ -58,7 +61,9 @@ export async function createProductImage(
       height: input.asset.height,
       bytes: input.asset.bytes,
       blurhash: input.asset.blurhash,
+      blurDataUri: input.asset.blurDataUri,
       dominantColorHex: input.asset.dominantColorHex,
+      variants: input.asset.variants,
       altText: input.asset.altText,
       aiGenerated,
       aiPrompt: input.asset.aiPrompt,

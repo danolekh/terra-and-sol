@@ -9,8 +9,23 @@ import {
   index,
   unique,
   pgEnum,
+  jsonb,
 } from "drizzle-orm/pg-core";
 import { products } from "./products"; // adjust to your layout
+
+/**
+ * A pre-generated, smaller copy of a media asset. One entry per (width, format)
+ * tuple. Stored as a jsonb array on media_assets — see `variants` below.
+ *
+ * `width` is the actual pixel width of the variant after capping; we never
+ * upscale, so a 600 px original gets [240, 480, 600] not the full ladder.
+ */
+export type AssetVariant = {
+  width: number;
+  format: "webp";
+  key: string;
+  bytes: number;
+};
 
 // ---------------------------------------------------------------------------
 // Enums
@@ -58,10 +73,21 @@ export const mediaAssets = pgTable(
     height: integer("height").notNull(),
     bytes: integer("bytes").notNull(),
 
+    // Pre-generated resized copies (240/480/720/...). Empty array = no
+    // variants yet (legacy uploads / partial failure) — the storefront falls
+    // back to the original. Populated at upload time and by the backfill
+    // script when the size ladder grows.
+    variants: jsonb("variants").$type<AssetVariant[]>().notNull().default([]),
+
     // For the LQIP/skeleton. Either a blurhash string or a single dominant
     // hex color. Cheap to compute on upload, makes ISR pages feel instant.
     blurhash: text("blurhash"),
     dominantColorHex: varchar("dominant_color_hex", { length: 7 }), // "#2C3E7B"
+
+    // A tiny `data:image/png;base64,...` decoded from the blurhash at upload
+    // time. Used as the `<img>` background while bytes load — much nicer than
+    // a flat hex. Nullable for legacy rows.
+    blurDataUri: text("blur_data_uri"),
 
     altText: text("alt_text").notNull(),
     caption: text("caption"),

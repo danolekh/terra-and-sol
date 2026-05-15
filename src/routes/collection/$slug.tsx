@@ -7,6 +7,8 @@ import { getCategoryData } from '#/lib/loaders';
 import { collectionPageSearchSchema, type CollectionPageSortValue } from '#/lib/validations/collection';
 import { createFileRoute, notFound } from '@tanstack/react-router'
 
+const CARD_SIZES_ATTR = "(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 320px";
+
 export const Route = createFileRoute('/collection/$slug')({
     component: RouteComponent,
     validateSearch: collectionPageSearchSchema,
@@ -20,6 +22,23 @@ export const Route = createFileRoute('/collection/$slug')({
         }
 
         return category;
+    },
+    head: ({ loaderData }) => {
+        // Preload only the first product's hero — the above-the-fold LCP
+        // candidate. Subsequent cards are lazy-loaded.
+        const first = loaderData?.products[0]?.card;
+        if (!first?.srcSet) return {};
+        return {
+            links: [
+                {
+                    rel: "preload",
+                    as: "image",
+                    imagesrcset: first.srcSet,
+                    imagesizes: CARD_SIZES_ATTR,
+                    fetchpriority: "high",
+                },
+            ],
+        };
     },
 })
 
@@ -73,9 +92,12 @@ function RouteComponent() {
                             slug: product.slug,
                             name: product.name,
                             price: product.frontVariant.price,
-                            image: product.card?.url,
+                            image: product.card?.src,
+                            srcSet: product.card?.srcSet,
+                            width: product.card?.width,
+                            height: product.card?.height,
                             altText: product.card?.alt,
-                            blurhash: product.card?.blurhash,
+                            blurDataUri: product.card?.blurDataUri,
                             dominantColorHex: product.card?.dominantColorHex,
                             variant: "standard",
                         }} />

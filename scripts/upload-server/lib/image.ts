@@ -1,5 +1,6 @@
 import sharp from "sharp";
-import { encode as encodeBlurhash } from "blurhash";
+import { encode as encodeBlurhash, decode as decodeBlurhash } from "blurhash";
+import { ladderFor, VARIANT_FORMAT, VARIANT_QUALITY } from "./image-sizes";
 
 export type ProbedImage = {
   width: number;
@@ -9,6 +10,14 @@ export type ProbedImage = {
   ext: string;
   blurhash: string;
   dominantColorHex: string;
+  blurDataUri: string;
+};
+
+export type VariantDraft = {
+  width: number;
+  bytes: number;
+  format: "webp";
+  buffer: Buffer;
 };
 
 const FORMAT_TO_MIME: Record<string, string> = {
@@ -63,6 +72,8 @@ export async function probeImage(buf: Buffer): Promise<ProbedImage> {
   const [r, g, b] = stats.channels;
   const dominantColorHex = `#${toHexByte(r.mean)}${toHexByte(g.mean)}${toHexByte(b.mean)}`;
 
+  const blurDataUri = await blurhashToDataUri(blurhash);
+
   return {
     width: meta.width,
     height: meta.height,
@@ -71,5 +82,42 @@ export async function probeImage(buf: Buffer): Promise<ProbedImage> {
     ext: FORMAT_TO_EXT[meta.format] ?? meta.format,
     blurhash,
     dominantColorHex,
+    blurDataUri,
   };
+}
+
+/**
+ * Decode a blurhash to a 32×24 PNG and base64-encode it. Used as the
+ * `<img>` background while the real bytes load.
+ */
+export async function blurhashToDataUri(blurhash: string): Promise<string> {
+  const w = 32;
+  const h = 24;
+  const rgba = decodeBlurhash(blurhash, w, h);
+  const png = await sharp(Buffer.from(rgba), {
+    raw: { width: w, height: h, channels: 4 },
+  })
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+  return `data:image/png;base64,${png.toString("base64")}`;
+}
+
+/**
+ * Resize the original to every ladder rung below its native width. Returns
+ * webp-encoded buffers — the caller picks storage keys and uploads them.
+ */
+export async function generateVariants(
+  original: Buffer,
+  originalWidth: number,
+): Promise<VariantDraft[]> {
+  const widths = ladderFor(originalWidth);
+  return Promise.all(
+    widths.map(async (w) => {
+      const out = await sharp(original)
+        .resize(w, undefined, { withoutEnlargement: true })
+        .webp({ quality: VARIANT_QUALITY })
+        .toBuffer();
+      return { width: w, bytes: out.byteLength, format: VARIANT_FORMAT, buffer: out };
+    }),
+  );
 }
