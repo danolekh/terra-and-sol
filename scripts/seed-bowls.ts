@@ -16,11 +16,13 @@ import { createDb } from "#/db";
 import {
   categories,
   categoryAttributes,
+  categoryFacetIndexes,
   products,
   productAttributes,
   variants,
   variantAttributes,
 } from "#/db/schema"; // adjust to your schema path
+import { refreshFacetIndex } from "#/lib/filters/refresh";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -211,6 +213,7 @@ async function seed() {
   await db.delete(productAttributes);
   await db.delete(products);
   await db.delete(categoryAttributes);
+  await db.delete(categoryFacetIndexes);
   await db.delete(categories);
 
   // -------------------------------------------------------------------------
@@ -310,6 +313,9 @@ async function seed() {
       console.log(`    ✓ variant: ${sku} ($${variantDef.price.toFixed(2)})`);
     }
   }
+
+  await refreshFacetIndex(db, categoryId);
+  console.log(`✓ refreshed facet index for category ${categoryId}`);
 
   console.log("\n✅ Seed complete.");
 }

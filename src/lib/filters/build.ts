@@ -1,0 +1,206 @@
+import { and, asc, eq, inArray } from "drizzle-orm";
+import {
+  categoryAttributes,
+  productAttributes,
+  products,
+  variantAttributes,
+  variants,
+} from "#/db/schema";
+import type { createDb } from "#/db";
+
+export type Db = ReturnType<typeof createDb>["db"];
+import {
+  byteLen,
+  make,
+  popcount,
+  set as setBit,
+  toBase64,
+} from "./bitmap";
+import type {
+  FacetIndexAttribute,
+  FacetIndexPayload,
+  FacetIndexValue,
+} from "./types";
+
+type AttrDef = {
+  attributeName: string;
+  displayLabel: string;
+  dataType: "text" | "numeric" | "boolean";
+  unit: string | null;
+  displayOrder: number;
+  scope: "product" | "variant";
+};
+
+function rowToKeyLabel(row: {
+  valueText: string | null;
+  valueNumeric: string | null;
+  valueBoolean: boolean | null;
+}): { key: string; label: string } | null {
+  if (row.valueText !== null) return { key: row.valueText, label: row.valueText };
+  if (row.valueNumeric !== null)
+    return { key: row.valueNumeric, label: row.valueNumeric };
+  if (row.valueBoolean !== null) {
+    const k = row.valueBoolean ? "true" : "false";
+    return { key: k, label: row.valueBoolean ? "Yes" : "No" };
+  }
+  return null;
+}
+
+export async function buildFacetIndex(
+  db: Db,
+  categoryId: string,
+): Promise<FacetIndexPayload> {
+  // 1) Filterable attributes for this category.
+  const attrRows = (await db
+    .select({
+      attributeName: categoryAttributes.attributeName,
+      displayLabel: categoryAttributes.displayLabel,
+      dataType: categoryAttributes.dataType,
+      unit: categoryAttributes.unit,
+      displayOrder: categoryAttributes.displayOrder,
+      scope: categoryAttributes.scope,
+      isFilterable: categoryAttributes.isFilterable,
+    })
+    .from(categoryAttributes)
+    .where(eq(categoryAttributes.categoryId, categoryId))
+    .orderBy(asc(categoryAttributes.displayOrder))) as Array<
+    AttrDef & { isFilterable: boolean | null }
+  >;
+
+  const filterableAttrs: AttrDef[] = attrRows
+    .filter((a) => a.isFilterable !== false)
+    .map((a) => ({
+      attributeName: a.attributeName,
+      displayLabel: a.displayLabel,
+      dataType: a.dataType,
+      unit: a.unit,
+      displayOrder: a.displayOrder,
+      scope: a.scope,
+    }));
+
+  // 2) Products in the category in a stable order. Position = bit index.
+  const productRows = await db
+    .select({ id: products.id })
+    .from(products)
+    .where(eq(products.categoryId, categoryId))
+    .orderBy(asc(products.id));
+
+  const productIds = productRows.map((p) => p.id);
+  const size = productIds.length;
+  const productIndex = new Map<string, number>();
+  productIds.forEach((id, i) => productIndex.set(id, i));
+
+  if (size === 0) {
+    return {
+      version: 1,
+      totalProducts: 0,
+      productIds: [],
+      attributes: filterableAttrs.map((a) => ({
+        name: a.attributeName,
+        label: a.displayLabel,
+        scope: a.scope,
+        dataType: a.dataType,
+        unit: a.unit,
+        displayOrder: a.displayOrder,
+        values: [],
+      })),
+    };
+  }
+
+  const attributes: FacetIndexAttribute[] = [];
+
+  for (const attr of filterableAttrs) {
+    // TODO(range-buckets): numeric attrs are treated as discrete chips for v1.
+    const valueMasks = new Map<
+      string,
+      { label: string; mask: Uint8Array }
+    >();
+
+    const addRow = (
+      productId: string,
+      row: {
+        valueText: string | null;
+        valueNumeric: string | null;
+        valueBoolean: boolean | null;
+      },
+    ) => {
+      const kl = rowToKeyLabel(row);
+      if (!kl) return;
+      const idx = productIndex.get(productId);
+      if (idx === undefined) return;
+      let bucket = valueMasks.get(kl.key);
+      if (!bucket) {
+        bucket = { label: kl.label, mask: make(size) };
+        valueMasks.set(kl.key, bucket);
+      }
+      setBit(bucket.mask, idx);
+    };
+
+    if (attr.scope === "product") {
+      const rows = await db
+        .select({
+          productId: productAttributes.productId,
+          valueText: productAttributes.valueText,
+          valueNumeric: productAttributes.valueNumeric,
+          valueBoolean: productAttributes.valueBoolean,
+        })
+        .from(productAttributes)
+        .where(
+          and(
+            eq(productAttributes.attributeName, attr.attributeName),
+            inArray(productAttributes.productId, productIds),
+          ),
+        );
+      for (const r of rows) addRow(r.productId, r);
+    } else {
+      const rows = await db
+        .select({
+          productId: variants.productId,
+          valueText: variantAttributes.valueText,
+          valueNumeric: variantAttributes.valueNumeric,
+          valueBoolean: variantAttributes.valueBoolean,
+        })
+        .from(variantAttributes)
+        .innerJoin(variants, eq(variants.id, variantAttributes.variantId))
+        .where(
+          and(
+            eq(variantAttributes.attributeName, attr.attributeName),
+            inArray(variants.productId, productIds),
+          ),
+        );
+      for (const r of rows) addRow(r.productId, r);
+    }
+
+    const values: FacetIndexValue[] = [...valueMasks.entries()]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([key, { label, mask }]) => {
+        // Mask byte length is fixed by size; toBase64 captures only set bits.
+        if (mask.length !== byteLen(size)) {
+          throw new Error("mask byte length mismatch");
+        }
+        return {
+          key,
+          label,
+          productMask: toBase64(mask),
+          count: popcount(mask),
+        };
+      });
+
+    attributes.push({
+      name: attr.attributeName,
+      label: attr.displayLabel,
+      scope: attr.scope,
+      dataType: attr.dataType,
+      unit: attr.unit,
+      displayOrder: attr.displayOrder,
+      values,
+    });
+  }
+
+  return {
+    version: 1,
+    totalProducts: size,
+    productIds,
+    attributes,
+  };
+}
