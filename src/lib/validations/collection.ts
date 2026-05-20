@@ -6,11 +6,19 @@ const collectionPageSortValuesSchema = z
 
 export type CollectionPageSortValue = z.infer<typeof collectionPageSortValuesSchema>;
 
-// `f` stays a string in the URL contract (router infers navigate({search})'s
-// input from this). Parse it via parseFilterParam at the read site.
-const collectionPageSearchSchema = z.object({
-  sort: collectionPageSortValuesSchema,
-  f: z.string().optional(),
-});
+// Loose schema: `sort` is validated as an enum (with fallback). All other
+// keys (filter attribute names like `colorFamily`, `priceMin`, …) are
+// passed through as strings and interpreted server-side against the
+// category's actual filter defs. Array-valued keys are also accepted —
+// some routers emit ?k=a&k=b instead of ?k=a,b.
+const collectionPageSearchSchema = z
+  .object({
+    sort: collectionPageSortValuesSchema,
+  })
+  .catchall(
+    z.union([z.string(), z.array(z.string())]).optional(),
+  );
 
-export { collectionPageSearchSchema }
+export type CollectionPageSearch = z.infer<typeof collectionPageSearchSchema>;
+
+export { collectionPageSearchSchema };

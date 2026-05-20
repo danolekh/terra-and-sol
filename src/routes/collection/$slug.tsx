@@ -1,110 +1,134 @@
-import { CategoryBar } from '#/components/collection/category-bar';
-import { CollectionHero } from '#/components/collection/hero';
-import { ProductCard } from '#/components/collection/product-card';
-import { Header } from '#/components/header';
-import { Masonry, MasonryItem } from '#/components/ui/masonry';
-import { getCategoryData } from '#/lib/loaders';
-import { collectionPageSearchSchema, type CollectionPageSortValue } from '#/lib/validations/collection';
-import { createFileRoute, notFound } from '@tanstack/react-router'
+import * as React from "react";
+import { createFileRoute, getRouteApi, notFound } from "@tanstack/react-router";
+import { CollectionListing } from "#/components/collection/collection-listing";
+import { getCollectionPageData } from "#/lib/loaders";
+import { getFiltersOpenCookie } from "#/lib/filters-cookie";
+import {
+  collectionPageSearchSchema,
+  type CollectionPageSearch,
+  type CollectionPageSortValue,
+} from "#/lib/validations/collection";
+import {
+  parseFiltersFromSearch,
+  applyFilterChange,
+  serializeFilters,
+  type FilterChange,
+} from "#/lib/filters/url";
 
-const CARD_SIZES_ATTR = "(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 320px";
+const CARD_SIZES_ATTR =
+  "(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 320px";
 
-export const Route = createFileRoute('/collection/$slug')({
-    component: RouteComponent,
-    validateSearch: collectionPageSearchSchema,
-    loader: async ({ params }) => {
-        const category = await getCategoryData({
-            data: { slug: params.slug }
-        });
+const rootApi = getRouteApi("__root__");
 
-        if (!category) {
-            throw notFound();
-        }
+export const Route = createFileRoute("/collection/$slug")({
+  component: RouteComponent,
+  validateSearch: collectionPageSearchSchema,
+  loaderDeps: ({ search }) => ({ search }),
+  loader: async ({ params, deps: { search } }) => {
+    const [category, filtersOpenInitial] = await Promise.all([
+      getCollectionPageData({
+        data: { slug: params.slug, search: stripSort(search) },
+      }),
+      getFiltersOpenCookie(),
+    ]);
+    if (!category) throw notFound();
+    return { ...category, filtersOpenInitial };
+  },
+  head: ({ loaderData }) => {
+    const first = loaderData?.products[0]?.card;
+    if (!first?.srcSet) return {};
+    return {
+      links: [
+        {
+          rel: "preload",
+          as: "image",
+          imagesrcset: first.srcSet,
+          imagesizes: CARD_SIZES_ATTR,
+          fetchpriority: "high",
+        },
+      ],
+    };
+  },
+});
 
-        return category;
-    },
-    head: ({ loaderData }) => {
-        // Preload only the first product's hero — the above-the-fold LCP
-        // candidate. Subsequent cards are lazy-loaded.
-        const first = loaderData?.products[0]?.card;
-        if (!first?.srcSet) return {};
-        return {
-            links: [
-                {
-                    rel: "preload",
-                    as: "image",
-                    imagesrcset: first.srcSet,
-                    imagesizes: CARD_SIZES_ATTR,
-                    fetchpriority: "high",
-                },
-            ],
-        };
-    },
-})
+function stripSort(
+  search: CollectionPageSearch,
+): Record<string, string | string[] | undefined> {
+  const out: Record<string, string | string[] | undefined> = {};
+  for (const [key, value] of Object.entries(search)) {
+    if (key === "sort") continue;
+    if (value === undefined) continue;
+    out[key] = value as string | string[];
+  }
+  return out;
+}
 
 function RouteComponent() {
-    const search = Route.useSearch();
-    const category = Route.useLoaderData()
-    const params = Route.useParams()
-    const navigate = Route.useNavigate()
+  const category = Route.useLoaderData();
+  const params = Route.useParams();
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const headerData = rootApi.useLoaderData();
 
-    const handleSortChange = (newSort: CollectionPageSortValue) => {
-        void navigate({ search: (prev) => ({ ...prev, sort: newSort }) });
-    }
+  const filters = React.useMemo(
+    () => parseFiltersFromSearch(search, [...category.defs]),
+    [search, category.defs],
+  );
 
-    const setActiveCategory = (slug: string) => {
-        if (slug === 'all') {
-            return navigate({
-                to: '/collection/all',
-                search,
-            })
-        }
+  const updateSearch = React.useCallback(
+    (change: FilterChange) => {
+      const next = applyFilterChange(filters, [...category.defs], change);
+      const serialized = serializeFilters(next, [...category.defs]);
+      void navigate({
+        search: () => ({ sort: search.sort, ...serialized }),
+        replace: true,
+        resetScroll: false,
+      });
+    },
+    [filters, category.defs, navigate, search.sort],
+  );
 
-        navigate({
-            to: '/collection/$slug',
-            params: {
-                slug,
-            },
-            search,
-        })
-    }
+  const handleSortChange = (s: CollectionPageSortValue) => {
+    void navigate({
+      search: (prev) => ({ ...prev, sort: s }),
+      replace: true,
+      resetScroll: false,
+    });
+  };
 
-    return <main className="relative min-h-screen">
-        <Header />
-        <CollectionHero
-            title={category.name}
-            subtitle="Ceramics shaped by sun, sea, and centuries of craft. From rustic everyday pieces to heirloom works of art."
-            heroImage="/collection/all-hero.png"
-            ctaLabel="MEET THE ARTISANS →"
-            ctaHref="/"
-        />
-        <CategoryBar
-            activeCategory={params.slug}
-            onCategoryChange={setActiveCategory}
-            sort={search.sort}
-            onSortChange={handleSortChange}
-        />
-        <div className="mx-auto max-w-7xl px-4 py-4">
-            <Masonry columnWidth={320} gap={16}>
-                {category.products.map((product) => (
-                    <MasonryItem key={product.id}>
-                        <ProductCard product={{
-                            slug: product.slug,
-                            name: product.name,
-                            price: product.frontVariant.price,
-                            image: product.card?.src,
-                            srcSet: product.card?.srcSet,
-                            width: product.card?.width,
-                            height: product.card?.height,
-                            altText: product.card?.alt,
-                            blurDataUri: product.card?.blurDataUri,
-                            dominantColorHex: product.card?.dominantColorHex,
-                            variant: "standard",
-                        }} />
-                    </MasonryItem>
-                ))}
-            </Masonry>
-        </div>
-        {/* <LoadingMoreIndicator /> */}
-    </main>
+  const categories = React.useMemo(
+    () =>
+      headerData.categories.map((c) => ({
+        slug: c.slug,
+        title: c.name,
+      })),
+    [headerData.categories],
+  );
+
+  return (
+    <CollectionListing
+      activeSlug={params.slug}
+      categoryName={category.name}
+      categories={categories}
+      products={category.products}
+      defs={category.defs}
+      filters={filters}
+      sort={search.sort}
+      onSortChange={handleSortChange}
+      onToggleText={(attr, value) =>
+        updateSearch({ kind: "toggle-text", attributeName: attr, value })
+      }
+      onSetRange={(attr, min, max) =>
+        updateSearch({ kind: "set-range", attributeName: attr, min, max })
+      }
+      onSetBoolean={(attr, value) =>
+        updateSearch({ kind: "set-boolean", attributeName: attr, value })
+      }
+      onClearFilter={(attr) =>
+        updateSearch({ kind: "clear", attributeName: attr })
+      }
+      onClearAll={() => updateSearch({ kind: "clear-all" })}
+      initialFiltersOpen={category.filtersOpenInitial}
+    />
+  );
 }

@@ -32,15 +32,18 @@ export type AssetVariant = {
 // ---------------------------------------------------------------------------
 
 /**
- * Role of an image in the PDP. Lets the UI fetch "the hero" or "the lifestyle
- * shots" semantically rather than relying on position alone.
+ * Role of an image in the PDP or artisan page. Lets the UI fetch "the hero"
+ * or "the lifestyle shots" semantically rather than relying on position alone.
  *
- *   hero      — main slot, first thing you see
- *   gallery   — thumbnail strip, general product shots
- *   lifestyle — in-context shots (on a table, in a hand, etc.)
- *   detail    — close-up of pattern, edge, glaze texture
- *   scale     — held next to something, or with a ruler implied
+ *   hero      — product main slot, first thing you see
+ *   gallery   — thumbnail strip / artisan-page grid of additional photos
+ *   lifestyle — product in-context shots (on a table, in a hand, etc.)
+ *   detail    — product close-up of pattern, edge, glaze texture
+ *   scale     — product held next to something, or with a ruler implied
  *   swatch    — the small color/pattern chip for the option selector
+ *   portrait  — artisan portrait (face). Drives the artisan page hero + maker badge.
+ *   studio    — artisan studio / workplace wide shot
+ *   process   — artisan hands at work / a single craft step
  */
 export const imageRoleEnum = pgEnum("image_role", [
   "hero",
@@ -49,6 +52,9 @@ export const imageRoleEnum = pgEnum("image_role", [
   "detail",
   "scale",
   "swatch",
+  "portrait",
+  "studio",
+  "process",
 ]);
 
 // ---------------------------------------------------------------------------

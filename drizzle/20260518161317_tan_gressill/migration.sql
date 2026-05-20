@@ -1,0 +1,1 @@
+ALTER TABLE "category_attributes" ADD COLUMN "renderer_key" varchar(50) DEFAULT 'pill' NOT NULL;

@@ -22,6 +22,9 @@ export const IMAGE_ROLES = [
   "detail",
   "scale",
   "swatch",
+  "portrait",
+  "studio",
+  "process",
 ] as const;
 export type ImageRole = (typeof IMAGE_ROLES)[number];
 

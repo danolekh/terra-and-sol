@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  artisanImages,
   mediaAssets,
   productImages,
   productImageFilters,
@@ -8,6 +9,7 @@ import {
 import { db } from "./db";
 
 export type ImageRole = "hero" | "gallery" | "lifestyle" | "detail" | "scale" | "swatch";
+export type ArtisanImageRole = "portrait" | "studio" | "process" | "gallery";
 
 export type FilterInput = {
   attributeName: string;
@@ -92,6 +94,62 @@ export async function createProductImage(
         })),
       );
     }
+
+    return { imageId, mediaAssetId, storageKey: input.asset.storageKey };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Artisan images
+// ---------------------------------------------------------------------------
+
+export type CreateArtisanImageInput = {
+  artisanId: string;
+  role: ArtisanImageRole;
+  position: number;
+  asset: CreateImageInput["asset"];
+};
+
+/**
+ * Inserts a media_asset and an artisan_images row pointing to it. Mirrors
+ * createProductImage but writes to the artisan side of the schema. No
+ * filters — artisans have no variant axes.
+ */
+export async function createArtisanImage(
+  input: CreateArtisanImageInput,
+): Promise<CreateImageResult> {
+  const aiGenerated = Boolean(
+    input.asset.aiPrompt || input.asset.aiModel || input.asset.aiSeed,
+  );
+
+  return db.transaction(async (tx) => {
+    const mediaAssetId = randomUUID();
+    await tx.insert(mediaAssets).values({
+      id: mediaAssetId,
+      storageKey: input.asset.storageKey,
+      mimeType: input.asset.mimeType,
+      width: input.asset.width,
+      height: input.asset.height,
+      bytes: input.asset.bytes,
+      blurhash: input.asset.blurhash,
+      blurDataUri: input.asset.blurDataUri,
+      dominantColorHex: input.asset.dominantColorHex,
+      variants: input.asset.variants,
+      altText: input.asset.altText,
+      aiGenerated,
+      aiPrompt: input.asset.aiPrompt,
+      aiModel: input.asset.aiModel,
+      aiSeed: input.asset.aiSeed,
+    });
+
+    const imageId = randomUUID();
+    await tx.insert(artisanImages).values({
+      id: imageId,
+      artisanId: input.artisanId,
+      mediaAssetId,
+      role: input.role,
+      position: input.position,
+    });
 
     return { imageId, mediaAssetId, storageKey: input.asset.storageKey };
   });

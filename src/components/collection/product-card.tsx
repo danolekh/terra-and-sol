@@ -1,152 +1,95 @@
-import { Plus } from "lucide-react";
-import { Button } from "#/components/ui/button";
-import { cn } from "@/lib/utils";
+import * as React from "react";
 import { Link } from "@tanstack/react-router";
-import type { Product, Variant } from "#/db/schema";
+import { Heart, ShoppingBag } from "lucide-react";
+import { cn } from "#/lib/utils";
 import { preloadImage } from "#/lib/preload";
+import { addToCart } from "#/lib/cart-stub";
+import { toggleWish, useIsWished } from "#/lib/wishlist-stub";
+import { formatPrice } from "#/lib/format";
 
 const CARD_SIZES = "(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 320px";
-const PDP_HERO_SIZES = "(max-width: 1024px) 100vw, 720px";
+const LARGE_SIZES = "(max-width: 768px) 100vw, 720px";
 
-export type ProductVariant = "standard" | "featured";
+export type ProductTag = "new" | "bestseller";
 
-export interface MockProduct {
+export interface ProductCardData {
   id: string;
-  variant: ProductVariant;
+  slug: string;
   name: string;
   price: string;
+  origin?: string;
+  artisan?: string;
   image?: string;
-  description?: string;
-  placeholderClass?: string;
+  srcSet?: string;
+  width?: number;
+  height?: number;
+  altText?: string;
+  blurDataUri?: string | null;
+  dominantColorHex?: string | null;
+  tags?: readonly ProductTag[];
+  /**
+   * When a filter is applied, the loader picks the variant that satisfied
+   * the constraint and stores its specific attribute values here. They
+   * forward into the PDP link as search params so the matching variant is
+   * pre-selected when the user clicks through.
+   */
+  matchedAttributes?: Record<string, string>;
 }
 
-export const MOCK_PRODUCTS: MockProduct[] = [
-  {
-    id: "1",
-    variant: "standard",
-    name: "Rustic Terracotta Bowl",
-    price: "$42.00 USD",
-    placeholderClass: "bg-gradient-to-br from-amber-100 to-orange-200",
-  },
-  {
-    id: "2",
-    variant: "featured",
-    name: "Hand-Painted Serving Bowl",
-    price: "$138.00 USD",
-    description:
-      "A statement piece for gathering. Hand-painted in Southern Portugal.",
-    placeholderClass: "bg-gradient-to-br from-blue-100 to-stone-200",
-  },
-  {
-    id: "3",
-    variant: "standard",
-    name: "Olive Branch Plate",
-    price: "$38.00 USD",
-    placeholderClass: "bg-gradient-to-br from-stone-100 to-slate-200",
-  },
-  {
-    id: "4",
-    variant: "standard",
-    name: "Splatter Glaze Pitcher",
-    price: "$64.00 USD",
-    placeholderClass: "bg-gradient-to-br from-slate-100 to-blue-100",
-  },
-  {
-    id: "5",
-    variant: "standard",
-    name: "Terracotta Water Jug",
-    price: "$55.00 USD",
-    placeholderClass: "bg-gradient-to-br from-orange-100 to-amber-200",
-  },
-  {
-    id: "6",
-    variant: "standard",
-    name: "Coastal Mug",
-    price: "$28.00 USD",
-    placeholderClass: "bg-gradient-to-br from-blue-100 to-slate-200",
-  },
-  {
-    id: "7",
-    variant: "standard",
-    name: "Sea Salt Bowl",
-    price: "$34.00 USD",
-    placeholderClass: "bg-gradient-to-br from-slate-50 to-blue-100",
-  },
-  {
-    id: "8",
-    variant: "standard",
-    name: "Tapas Dishes (Set of 3)",
-    price: "$46.00 USD",
-    placeholderClass: "bg-gradient-to-br from-stone-100 to-amber-100",
-  },
-  {
-    id: "9",
-    variant: "standard",
-    name: "Floral Bud Vase",
-    price: "$32.00 USD",
-    placeholderClass: "bg-gradient-to-br from-blue-50 to-indigo-100",
-  },
-  {
-    id: "10",
-    variant: "standard",
-    name: "Hand-Painted Dinner Plate",
-    price: "$48.00 USD",
-    placeholderClass: "bg-gradient-to-br from-stone-100 to-blue-100",
-  },
-  {
-    id: "11",
-    variant: "standard",
-    name: "Blue Bloom Plate",
-    price: "$46.00 USD",
-    placeholderClass: "bg-gradient-to-br from-blue-100 to-indigo-100",
-  },
-];
-
-interface ProductCardProps {
-  product: Pick<Product, 'name' | 'slug'> & Pick<Variant, 'price'> &
-
-  {
-    image?: string;
-    srcSet?: string;
-    width?: number;
-    height?: number;
-    altText?: string;
-    blurDataUri?: string | null;
-    dominantColorHex?: string | null;
-    variant: ProductVariant;
-  };
+export function ProductCard({
+  product,
+  large = false,
+  className,
+}: {
+  product: ProductCardData;
+  large?: boolean;
   className?: string;
-}
+}) {
+  const wished = useIsWished(product.id);
+  const [pop, setPop] = React.useState(false);
 
-export function ProductCard({ product, className }: ProductCardProps) {
-  const handlePointerEnter = () => {
-    if (product.srcSet) preloadImage(product.srcSet, PDP_HERO_SIZES);
+  const handleHover = () => {
+    if (product.srcSet) preloadImage(product.srcSet, large ? LARGE_SIZES : CARD_SIZES);
   };
+
+  const handleWish = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleWish(product.id);
+    setPop(true);
+    setTimeout(() => setPop(false), 350);
+  };
+
+  const handleQuickAdd = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addToCart(product.id, 1);
+  };
+
+  const cardAspect = large ? "aspect-[16/9]" : "aspect-[4/5]";
 
   return (
-    <div
+    <article
       className={cn(
-        "group relative overflow-hidden rounded-xl bg-white shadow-sm",
+        "group card-hover relative overflow-hidden bg-paper",
+        large && "row-span-2",
         className,
       )}
-      onPointerEnter={handlePointerEnter}
+      onPointerEnter={handleHover}
     >
       <Link
         to="/product/$slug"
         params={{ slug: product.slug }}
+        search={product.matchedAttributes ?? {}}
         preload="intent"
-        className="cursor-pointer"
+        className="block"
       >
-        <div
-          className={cn(
-            "aspect-4/3 w-full"
-          )}
-        >
-          {product.image && (
+        <div className={cn("relative w-full overflow-hidden", cardAspect)}>
+          {product.image ? (
             <img
               src={product.image}
               srcSet={product.srcSet || undefined}
-              sizes={product.srcSet ? CARD_SIZES : undefined}
+              sizes={product.srcSet ? (large ? LARGE_SIZES : CARD_SIZES) : undefined}
               width={product.width}
               height={product.height}
               alt={product.altText ?? product.name}
@@ -157,27 +100,96 @@ export function ProductCard({ product, className }: ProductCardProps) {
                   ? `url(${product.blurDataUri})`
                   : undefined,
                 backgroundColor: product.dominantColorHex ?? undefined,
-                backgroundSize: 'cover',
+                backgroundSize: "cover",
               }}
               className="h-full w-full object-cover"
             />
+          ) : (
+            <div className="h-full w-full bg-cream-warm" aria-hidden />
           )}
+
+          {/* Tag */}
+          {product.tags?.[0] && <ProductTag tag={product.tags[0]} />}
+
+          {/* Wishlist heart */}
+          <button
+            type="button"
+            onClick={handleWish}
+            aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
+            className={cn(
+              "absolute top-3 right-3 size-8 rounded-full bg-paper/90 border border-line flex items-center justify-center cursor-pointer transition-colors",
+              wished ? "text-terra" : "text-navy",
+              pop && "heart-pop",
+            )}
+          >
+            <Heart
+              className="size-[15px]"
+              fill={wished ? "currentColor" : "none"}
+            />
+          </button>
+
+          {/* Quick add — slides up on hover */}
+          <button
+            type="button"
+            onClick={handleQuickAdd}
+            className="absolute bottom-0 left-0 right-0 bg-gold text-cream border-none px-4 py-3.5 flex items-center justify-between text-[11px] tracking-[0.16em] uppercase font-bold cursor-pointer translate-y-full group-hover:translate-y-0 transition-transform duration-250"
+          >
+            <span>Quick Add</span>
+            <span className="inline-flex gap-2.5 items-center">
+              {formatPrice(product.price)} <ShoppingBag className="size-[15px]" />
+            </span>
+          </button>
         </div>
       </Link>
-      <div className="flex items-end justify-between p-3">
-        <div>
-          <Link to="/product/$slug" params={{ slug: product.slug }} className="cursor-pointer hover:underline">
-            <p className="font-cormorant text-base leading-snug text-foreground">
-              {product.name}
-            </p>
-          </Link>
-          <p className="mt-0.5 text-xs text-terracotta">{product.price}</p>
+
+      <div
+        className={cn(
+          "flex flex-col gap-1.5",
+          large ? "p-5 pt-5" : "px-4 pt-3.5 pb-3",
+        )}
+      >
+        <Link
+          to="/product/$slug"
+          params={{ slug: product.slug }}
+          search={product.matchedAttributes ?? {}}
+          className={cn(
+            "font-display text-navy leading-tight hover:text-terra transition-colors",
+            large ? "text-[26px]" : "text-[17px]",
+          )}
+        >
+          {product.name}
+        </Link>
+        <div className="flex justify-between items-baseline gap-3">
+          <span className="text-[12px] text-terra font-bold tracking-wide">
+            {formatPrice(product.price)}
+          </span>
+          {(product.origin || product.artisan) && !large && (
+            <span className="text-[10px] text-ink-soft/70">
+              {product.artisan ?? product.origin}
+            </span>
+          )}
         </div>
-        <Button variant="gold" size="icon-sm" className="shrink-0">
-          <Plus />
-        </Button>
+        {large && product.artisan && (
+          <p className="text-[11px] text-ink-soft mt-1">
+            {product.artisan} · {product.origin}
+          </p>
+        )}
       </div>
-    </div>
+    </article>
   );
 }
 
+function ProductTag({ tag }: { tag: ProductTag }) {
+  if (tag === "bestseller") {
+    return (
+      <span className="absolute top-3 left-3 bg-gold text-[#FFF7E8] px-2.5 py-1 text-[10px] tracking-[0.16em] uppercase font-bold">
+        Bestseller
+      </span>
+    );
+  }
+  return (
+    <span className="absolute top-3 left-3 bg-paper text-navy border border-line px-2.5 py-1 text-[10px] tracking-[0.16em] uppercase font-bold">
+      New
+    </span>
+  );
+}

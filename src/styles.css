@@ -4,40 +4,52 @@
     box-sizing: border-box;
 }
 
-@font-face {
-    font-family: "Montserrat";
-    src: url("fonts/Montserrat-VariableFont_wght.ttf");
-}
-
+/* Keep the local Cormorant TTF as a fallback so the page doesn't FOUT-blank
+   while Google Fonts loads. Google Fonts is the preferred source — see
+   __root.tsx head links. */
 @font-face {
     font-family: "CormorantGaramond";
     src: url("fonts/CormorantGaramond-VariableFont_wght.ttf");
 }
 
 @theme {
+    --color-navy: #14365B;
+    --color-navy-deep: #0E2A48;
+    --color-navy-ink: #0A1F36;
+    --color-terra: #C25A2C;
+    --color-terra-deep: #A24A23;
+    --color-gold: #BC8A3E;
+    --color-gold-soft: #D9B273;
+    --color-cream: #F4ECD9;
+    --color-cream-warm: #EEE3CB;
+    --color-cream-page: #F7F1E1;
+    --color-paper: #FBF6E9;
+    --color-ink: #1A1410;
+    --color-ink-soft: #3B2F22;
+    --color-line: rgba(20, 54, 91, 0.14);
+    --color-line-warm: rgba(60, 40, 20, 0.12);
+
+    --font-display:
+        "Cormorant Garamond", "CormorantGaramond", Georgia, serif;
+    --font-sans:
+        "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono:
+        "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+    /* Back-compat alias so any unmigrated `font-cormorant` utility keeps
+       resolving to the display font. */
     --font-cormorant:
-        "CormorantGaramond", "Montserrat", ui-sans-serif, system-ui;
+        "Cormorant Garamond", "CormorantGaramond", Georgia, serif;
 }
 
+/* Aliases for legacy semantic tokens — point them at the new palette so
+   any code still reading them keeps working during the migration. */
 @theme inline {
-    --color-foreground: var(--foreground);
-    --color-terracotta: var(--terracotta);
-    --color-gold: var(--gold);
-    --color-muted: var(--muted);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-border: var(--border);
-
-}
-
-@layer base {
-    :root {
-        --foreground: oklch(0.3397 0.1209 253.59);
-        --terracotta: oklch(0.5832 0.1421 36.34);
-        --gold: oklch(0.6863 0.1287 72.83);
-        --muted: oklch(0.97 0 0);
-        --muted-foreground: oklch(0.556 0 0);
-        --border: oklch(0.922 0 0);
-    }
+    --color-foreground: var(--color-navy);
+    --color-terracotta: var(--color-terra);
+    --color-muted: var(--color-paper);
+    --color-muted-foreground: var(--color-ink-soft);
+    --color-border: var(--color-line);
 }
 
 html,
@@ -47,8 +59,12 @@ body,
 }
 
 html {
-    font-family: "Montserrat";
-    color: var(--foreground);
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-cream-page);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "ss01", "ss02";
 }
 
 body {
@@ -56,8 +72,212 @@ body {
     position: relative;
 }
 
-/* https://base-ui.com/react/overview/quick-start */
+h1,
+h2,
+h3,
+h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    margin: 0;
+    text-wrap: balance;
+}
 
+/* Default selection: navy ink on cream — readable on the paper/cream
+   backgrounds that dominate the site. */
+::selection {
+    background: var(--color-navy);
+    color: var(--color-cream);
+}
+
+/* On dark / saturated backgrounds (footer, primary buttons, navy story
+   strip, gold accents) the navy selection blends in. Flip to a cream
+   highlight so selection stays visible. The doubled selector list
+   catches both descendants of a dark surface and the dark element
+   itself when selected directly. */
+.bg-terra ::selection,
+.bg-navy ::selection,
+.bg-gold ::selection,
+.bg-terra-deep ::selection,
+.bg-navy-deep ::selection,
+.bg-terra::selection,
+.bg-navy::selection,
+.bg-gold::selection,
+.bg-terra-deep::selection,
+.bg-navy-deep::selection {
+    background: var(--color-cream);
+    color: var(--color-navy);
+}
+
+/* https://base-ui.com/react/overview/quick-start */
 .root {
     isolation: isolate;
 }
+
+/* ───────────────────────── utility classes ───────────────────────── */
+
+.eyebrow {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--color-terra);
+}
+
+.mono {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: rgba(20, 54, 91, 0.55);
+}
+
+.ornament {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--color-gold);
+}
+.ornament .line {
+    flex: 1;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.4;
+}
+
+.card-hover {
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+.card-hover:hover {
+    transform: translateY(-3px);
+}
+
+/* ───────────────────────── azulejo strip ───────────────────────── */
+/* Repeating SVG strip used as a decorative band under the header and
+   around dark story sections. The SVG itself is defined inline below. */
+.azulejo-strip {
+    height: 48px;
+    background-image: var(--azulejo-svg);
+    background-repeat: repeat-x;
+    background-size: auto 48px;
+}
+
+.tile-bg {
+    background-image: var(--azulejo-tile-svg);
+    background-size: 96px 96px;
+    background-repeat: repeat;
+}
+
+/* ───────────────────────── animations ───────────────────────── */
+
+@keyframes heartPop {
+    0% {
+        transform: scale(1);
+    }
+    35% {
+        transform: scale(1.3);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+.heart-pop {
+    animation: heartPop 0.35s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(100%);
+    }
+    to {
+        transform: translateY(0);
+    }
+}
+.slide-up {
+    animation: slideUp 0.25s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+.fade-enter {
+    animation: fadeIn 0.25s ease forwards;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+.slide-enter {
+    animation: slideInRight 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+@keyframes megaIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.mega-in {
+    animation: megaIn 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ───────────────────── filter sidebar range slider ───────────────────── */
+/* Two-thumb price range — track + thumbs styled to match the design. */
+input[type="range"].terra-range {
+    pointer-events: none;
+    appearance: none;
+    background: transparent;
+    margin: 0;
+}
+input[type="range"].terra-range::-webkit-slider-thumb {
+    pointer-events: auto;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--color-paper);
+    border: 1px solid var(--color-navy);
+    box-shadow: 0 1px 4px rgba(20, 54, 91, 0.25);
+    cursor: pointer;
+    margin-top: -6px;
+    position: relative;
+    z-index: 2;
+}
+input[type="range"].terra-range::-moz-range-thumb {
+    pointer-events: auto;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--color-paper);
+    border: 1px solid var(--color-navy);
+    box-shadow: 0 1px 4px rgba(20, 54, 91, 0.25);
+    cursor: pointer;
+}
+input[type="range"].terra-range::-webkit-slider-runnable-track {
+    background: transparent;
+    height: 4px;
+}
+input[type="range"].terra-range::-moz-range-track {
+    background: transparent;
+    height: 4px;
+}
+</content>
+</invoke>

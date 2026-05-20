@@ -1,7 +1,16 @@
 {
   "permissions": {
     "allow": [
-      "Bash(pnpm add *)"
+      "Bash(pnpm add *)",
+      "Bash(node *)",
+      "Bash(curl -s \"http://localhost:3000/artisans\" -H \"Accept-Encoding: identity\")",
+      "Bash(grep -oE '\\(\"message\":\"[^\"]{1,300}\"|stack[^\"]{1,800}\\)')",
+      "Bash(curl -s -o /dev/null \"http://localhost:3000/artisans\")",
+      "Bash(grep -oE 'No artisans yet|To implement[^<]{0,40}|The Artisans')",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" \"http://localhost:3000/artisans/maria-ferreira\")",
+      "Bash(curl -s \"http://localhost:3000/product/hand-painted-serving-bowl\" -H \"Accept-Encoding: identity\")",
+      "Bash(npx tsc *)",
+      "Bash(npm run *)"
     ]
   }
 }

@@ -1,5 +1,6 @@
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import {
+  attributeValues,
   categoryAttributes,
   productAttributes,
   products,
@@ -11,7 +12,9 @@ import type { createDb } from "#/db";
 export type Db = ReturnType<typeof createDb>["db"];
 import {
   byteLen,
+  fromBase64,
   make,
+  or,
   popcount,
   set as setBit,
   toBase64,
@@ -197,6 +200,105 @@ export async function buildFacetIndex(
     });
   }
 
+  // -------------------------------------------------------------------------
+  // Family-mask synthesis.
+  //
+  // A "family axis" (e.g. attribute_name = "colorFamily") is filterable but no
+  // productAttributes row ever carries it — every product stores the *specific*
+  // value (e.g. attribute_name = "color", value_text = "Indigo Bloom"). The
+  // family→specific link lives in attribute_values via the parent_id
+  // adjacency list. After the per-attribute mask loop above, family
+  // attributes therefore have empty `values` arrays. We synthesize them
+  // here by OR-ing the masks of the child specifics that share a family
+  // root, so a family count is exactly the de-duped sum of its children.
+  // -------------------------------------------------------------------------
+
+  const familyRoots = await db
+    .select({
+      id: attributeValues.id,
+      attributeName: attributeValues.attributeName,
+      valueText: attributeValues.valueText,
+      displayLabel: attributeValues.displayLabel,
+      displayOrder: attributeValues.displayOrder,
+    })
+    .from(attributeValues)
+    .where(isNull(attributeValues.parentId));
+
+  const familyRootIds = familyRoots.map((r) => r.id);
+  const childRows = familyRootIds.length === 0
+    ? []
+    : await db
+        .select({
+          parentId: attributeValues.parentId,
+          attributeName: attributeValues.attributeName,
+          valueText: attributeValues.valueText,
+        })
+        .from(attributeValues)
+        .where(inArray(attributeValues.parentId, familyRootIds));
+
+  const childrenByParent = new Map<
+    number,
+    Array<{ attributeName: string; valueText: string }>
+  >();
+  for (const c of childRows) {
+    if (c.parentId === null) continue;
+    const arr = childrenByParent.get(c.parentId) ?? [];
+    arr.push({ attributeName: c.attributeName, valueText: c.valueText });
+    childrenByParent.set(c.parentId, arr);
+  }
+
+  // Lookup table: specific (attributeName, valueText) -> mask. Built lazily
+  // from the masks we just generated.
+  const specificMaskByKey = new Map<string, Uint8Array>();
+  for (const a of attributes) {
+    for (const v of a.values) {
+      specificMaskByKey.set(`${a.name}::${v.key}`, fromBase64(v.productMask, size));
+    }
+  }
+
+  // Group family roots by their family attribute_name (e.g. "colorFamily").
+  const rootsByAttr = new Map<string, typeof familyRoots>();
+  for (const r of familyRoots) {
+    const arr = rootsByAttr.get(r.attributeName) ?? [];
+    arr.push(r);
+    rootsByAttr.set(r.attributeName, arr);
+  }
+
+  for (const a of attributes) {
+    const roots = rootsByAttr.get(a.name);
+    if (!roots || roots.length === 0) continue;
+
+    const synthesized: FacetIndexValue[] = [];
+    const sortedRoots = [...roots].sort(
+      (x, y) =>
+        (x.displayOrder ?? 0) - (y.displayOrder ?? 0) ||
+        x.valueText.localeCompare(y.valueText),
+    );
+
+    for (const root of sortedRoots) {
+      const children = childrenByParent.get(root.id) ?? [];
+      let famMask: Uint8Array | null = null;
+      for (const c of children) {
+        const m = specificMaskByKey.get(`${c.attributeName}::${c.valueText}`);
+        if (!m) continue;
+        famMask = famMask === null ? new Uint8Array(m) : or(famMask, m);
+      }
+      if (famMask === null) continue;
+      const cnt = popcount(famMask);
+      if (cnt === 0) continue;
+      synthesized.push({
+        key: root.valueText,
+        label: root.displayLabel,
+        productMask: toBase64(famMask),
+        count: cnt,
+      });
+    }
+
+    if (synthesized.length > 0) {
+      a.values = synthesized;
+    }
+  }
+
   return {
     version: 1,
     totalProducts: size,
@@ -204,3 +306,4 @@ export async function buildFacetIndex(
     attributes,
   };
 }
+
