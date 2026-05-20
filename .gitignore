@@ -11,3 +11,15 @@ dist-ssr
 .vinxi
 __unconfig*
 todos.json
+
+products/**/*.png
+products/**/*.jpg
+products/**/*.jpeg
+products/**/*.webp
+products/**/*.uploaded.*
+
+products/
+artisans/
+design/claude-design
+
+.claude/settings.local.json

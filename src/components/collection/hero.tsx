@@ -32,7 +32,7 @@ export function CollectionHero({
           <a
             href={ctaHref}
             className={cn(
-              buttonVariants({ variant: "action", size: "action" }),
+              buttonVariants({ variant: "outline" }),
               "w-fit bg-transparent border border-white/50 text-white hover:bg-white/10",
             )}
           >

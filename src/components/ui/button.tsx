@@ -7,49 +7,43 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 w-fit active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50",
+  "group/button inline-flex shrink-0 items-center justify-center gap-2.5 whitespace-nowrap font-semibold uppercase tracking-[0.14em] transition-all outline-none select-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 disabled:pointer-events-none disabled:opacity-50 active:translate-y-px",
   {
     variants: {
       variant: {
-        default:
-          "bg-white border-foreground/20 text-foreground hover:bg-foreground/5",
         primary:
-          "bg-foreground text-white border-foreground hover:bg-foreground/90",
-        action:
-          "bg-terracotta text-white uppercase tracking-widest rounded-none",
-        gold: "!rounded-full bg-white text-gold border-gold hover:bg-gold/90 hover:text-white",
+          "bg-terra text-cream hover:bg-terra-deep rounded-[2px]",
+        outline:
+          "bg-transparent border border-navy text-navy hover:bg-navy hover:text-cream rounded-[2px]",
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+          "bg-transparent text-navy hover:text-terra normal-case tracking-normal font-medium",
+        gold:
+          "bg-gold text-cream hover:bg-[#a87a37] rounded-[2px]",
+        dark:
+          "bg-navy text-cream hover:bg-navy-deep rounded-[2px]",
       },
       size: {
-        action:
-          "gap-1.5 px-8 py-4 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        icon: "size-8",
-        "icon-xs":
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm":
-          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-9",
+        default: "px-7 py-4 text-[12px]",
+        sm: "px-4 py-2.5 text-[11px]",
+        lg: "px-8 py-5 text-[13px]",
+        icon: "size-10 rounded-full",
+        "icon-sm": "size-8 rounded-full",
       },
     },
     defaultVariants: {
-      variant: "default",
+      variant: "primary",
       size: "default",
     },
   },
 );
 
 export interface ButtonProps
-  extends BaseButtonProps, VariantProps<typeof buttonVariants> { }
+  extends BaseButtonProps,
+    VariantProps<typeof buttonVariants> {}
 
 export function Button({
   className,
-  variant = "default",
+  variant = "primary",
   size = "default",
   ...props
 }: ButtonProps) {

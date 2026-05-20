@@ -21,12 +21,16 @@ categories: {
         from: r.categories.id,
         to: r.categoryAttributes.categoryId,
     })
-}, 
+},
 products: {
     category: r.one.categories({
         from: r.products.categoryId,
         to: r.categories.id,
         optional: false,
+    }),
+    artisan: r.one.artisans({
+        from: r.products.artisanId,
+        to: r.artisans.id,
     }),
     variants: r.many.variants({
         from: r.products.id,
@@ -90,9 +94,57 @@ productImageFilters: {
     }),
 },
 mediaAssets: {
-    usages: r.many.productImages({
+    productUsages: r.many.productImages({
         from: r.mediaAssets.id,
         to: r.productImages.mediaAssetId,
+    }),
+    artisanUsages: r.many.artisanImages({
+        from: r.mediaAssets.id,
+        to: r.artisanImages.mediaAssetId,
+    }),
+},
+artisans: {
+    products: r.many.products({
+        from: r.artisans.id,
+        to: r.products.artisanId,
+    }),
+    images: r.many.artisanImages({
+        from: r.artisans.id,
+        to: r.artisanImages.artisanId,
+    }),
+    hours: r.many.artisanHours({
+        from: r.artisans.id,
+        to: r.artisanHours.artisanId,
+    }),
+    qa: r.many.artisanQa({
+        from: r.artisans.id,
+        to: r.artisanQa.artisanId,
+    }),
+},
+artisanImages: {
+    artisan: r.one.artisans({
+        from: r.artisanImages.artisanId,
+        to: r.artisans.id,
+        optional: false,
+    }),
+    asset: r.one.mediaAssets({
+        from: r.artisanImages.mediaAssetId,
+        to: r.mediaAssets.id,
+        optional: false,
+    }),
+},
+artisanHours: {
+    artisan: r.one.artisans({
+        from: r.artisanHours.artisanId,
+        to: r.artisans.id,
+        optional: false,
+    }),
+},
+artisanQa: {
+    artisan: r.one.artisans({
+        from: r.artisanQa.artisanId,
+        to: r.artisans.id,
+        optional: false,
     }),
 },
 }))

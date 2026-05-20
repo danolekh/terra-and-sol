@@ -1,5 +1,10 @@
 import { eq } from "drizzle-orm";
-import { products, variantAttributes, variants } from "#/db/schema";
+import {
+  artisans,
+  products,
+  variantAttributes,
+  variants,
+} from "#/db/schema";
 import { db } from "./db";
 
 export type AttrValue =
@@ -61,6 +66,22 @@ export async function getProductName(productId: string): Promise<string | null> 
     .select({ name: products.name })
     .from(products)
     .where(eq(products.id, productId))
+    .limit(1);
+  return row?.name ?? null;
+}
+
+export async function listArtisans() {
+  return db
+    .select({ id: artisans.id, name: artisans.name, slug: artisans.slug })
+    .from(artisans)
+    .orderBy(artisans.name);
+}
+
+export async function getArtisanName(artisanId: string): Promise<string | null> {
+  const [row] = await db
+    .select({ name: artisans.name })
+    .from(artisans)
+    .where(eq(artisans.id, artisanId))
     .limit(1);
   return row?.name ?? null;
 }

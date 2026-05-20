@@ -78,6 +78,17 @@ export const categoryAttributes = pgTable(
     displayOrder: integer("display_order").default(0),
     // product | variant
     scope: varchar("scope", { length: 10 }).notNull().default("product"),
+    // Which client-side picker component renders this attribute on the PDP.
+    // Keys map to entries in src/components/pdp/pickers/registry.ts.
+    // Pill is the safe text-button fallback; new keys (e.g. "tile") can be
+    // added without a migration — only the renderer registry needs an entry.
+    rendererKey: varchar("renderer_key", { length: 50 })
+      .notNull()
+      .default("pill"),
+    // Optional grouping key for the sidebar. Booleans use "care" or
+    // "features" to collapse from N accordions into themed groups; null
+    // (the default) means each def renders its own accordion section.
+    groupKey: varchar("group_key", { length: 40 }),
   },
   (table) => [unique().on(table.categoryId, table.attributeName)],
 );
