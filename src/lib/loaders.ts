@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
+import { eq } from "drizzle-orm";
 import * as z from "zod";
 import type { AssetVariant } from "#/db/schema";
+import { categories, categoryFacetIndexes } from "#/db/schema";
 import { withDb } from "#/db/with-db";
 import { defaultSrc, imageSrcSet } from "#/lib/media";
 import {
@@ -8,6 +10,11 @@ import {
   pickImage,
   type ImageRole,
 } from "#/lib/variant-match";
+import {
+  computeFacetCounts,
+  filteredProductIds,
+} from "#/lib/filters/compute";
+import type { FacetCounts, FilterSelections } from "#/lib/filters/types";
 
 // The `src` attribute we bake at the loader. The browser actually picks
 // from `srcset`/`sizes`; this is just the fallback + preload anchor.
@@ -152,6 +159,47 @@ export const getCategoryData = createServerFn({
         return { ...category, products };
     }),
 );
+
+export type CategoryFacetsResult = {
+  filteredCount: number;
+  facets: FacetCounts["facets"];
+  filteredProductIds: string[];
+};
+
+export const getCategoryFacets = createServerFn({
+  method: "GET",
+})
+  .inputValidator(
+    z.object({
+      slug: z.string(),
+      selections: z.record(z.string(), z.array(z.string())).default({}),
+    }),
+  )
+  .handler(({ data }) =>
+    withDb(async (db): Promise<CategoryFacetsResult | null> => {
+      const [cat] = await db
+        .select({ id: categories.id })
+        .from(categories)
+        .where(eq(categories.slug, data.slug))
+        .limit(1);
+      if (!cat) return null;
+
+      const [row] = await db
+        .select({ payload: categoryFacetIndexes.payload })
+        .from(categoryFacetIndexes)
+        .where(eq(categoryFacetIndexes.categoryId, cat.id))
+        .limit(1);
+      if (!row) return null;
+
+      const selections: FilterSelections = data.selections;
+      const counts = computeFacetCounts(row.payload, selections);
+      return {
+        filteredCount: counts.filteredCount,
+        facets: counts.facets,
+        filteredProductIds: filteredProductIds(row.payload, selections),
+      };
+    }),
+  );
 
 export const getProductData = createServerFn({
     method: "GET",
