@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "#/lib/utils";
 import type { TextFilterDef } from "#/lib/filters/types";
-import { CountBadge } from "./count-badge";
+import { CountBadge, isZeroCount } from "./count-badge";
 
 /**
  * Two-tier color picker. Family swatches at the top (5-col grid). Each
@@ -34,13 +34,21 @@ export function SwatchFamilyPicker({
           const isExpanded = expanded === opt.value;
           const hasChildren =
             !!opt.children && opt.children.length > 0 && !!def.specificAttribute;
+          const muted = !sel && isZeroCount(opt.count);
           return (
             <div key={opt.value} className="flex flex-col items-center gap-1">
               <button
                 type="button"
-                onClick={() => onToggleFamily(opt.value)}
+                onClick={() => {
+                  if (!muted) onToggleFamily(opt.value);
+                }}
                 title={opt.label}
-                className="flex flex-col items-center gap-1.5 cursor-pointer bg-transparent border-none p-0"
+                disabled={muted}
+                aria-disabled={muted}
+                className={cn(
+                  "flex flex-col items-center gap-1.5 bg-transparent border-none p-0",
+                  muted ? "opacity-50 cursor-default" : "cursor-pointer",
+                )}
               >
                 <span className="relative w-7 h-7">
                   <span
@@ -119,9 +127,18 @@ function ExpandedSpecifics({
     <ul className="list-none p-0 mt-3 flex flex-col gap-2 border-t border-line pt-3">
       {children.map((c) => {
         const sel = activeSpecifics.includes(c.value);
+        const muted = !sel && isZeroCount(c.count);
         return (
           <li key={c.value}>
-            <label className="flex items-center gap-2.5 cursor-pointer text-[13px] text-navy">
+            <label
+              aria-disabled={muted}
+              className={cn(
+                "flex items-center gap-2.5 text-[13px] text-navy",
+                muted
+                  ? "opacity-50 pointer-events-none cursor-default"
+                  : "cursor-pointer",
+              )}
+            >
               <span
                 className={cn(
                   "w-4 h-4 border border-line inline-flex items-center justify-center text-cream text-[11px] leading-none",
@@ -133,7 +150,10 @@ function ExpandedSpecifics({
               <input
                 type="checkbox"
                 checked={sel}
-                onChange={() => onToggleSpecific(c.value)}
+                disabled={muted}
+                onChange={() => {
+                  if (!muted) onToggleSpecific(c.value);
+                }}
                 className="hidden"
               />
               <span

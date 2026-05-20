@@ -41,6 +41,7 @@ export const Route = createFileRoute("/collection/all")({
         slug: "all",
         products: [],
         defs: [],
+        filteredCount: null,
       }),
       filtersOpenInitial,
     };
@@ -124,6 +125,7 @@ function CollectionAllPage() {
       products={category.products}
       defs={category.defs}
       filters={filters}
+      filteredCount={category.filteredCount ?? null}
       sort={search.sort}
       onSortChange={handleSortChange}
       onToggleText={(attr, value) =>

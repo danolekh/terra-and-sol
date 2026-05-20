@@ -70,13 +70,15 @@ export const getCollectionPageData = createServerFn({ method: "GET" })
       // counts and "+n" deltas. Only real categories carry a facet index;
       // the "all" pseudo-category falls back to the raw def list.
       let defsWithCounts: FilterDef[] = defs;
+      let filteredCount: number | null = null;
       if (categoryId) {
         const facetPayload = await loadFacetIndex(db, categoryId);
         if (facetPayload) {
           const state = parseFiltersFromSearch(search, defs);
           const selections = filterStateToSelections(state);
           const counts = computeFacetCounts(facetPayload, selections);
-          defsWithCounts = attachCounts(defs, counts);
+          defsWithCounts = attachCounts(defs, counts, facetPayload, selections);
+          filteredCount = counts.filteredCount;
         }
       }
 
@@ -163,7 +165,14 @@ export const getCollectionPageData = createServerFn({ method: "GET" })
       const name = resolved === "all" ? "All Pieces" : resolved.name;
       const slug = resolved === "all" ? "all" : resolved.slug;
       const id = resolved === "all" ? "all" : resolved.id;
-      return { id, name, slug, products: productCards, defs: defsWithCounts };
+      return {
+        id,
+        name,
+        slug,
+        products: productCards,
+        defs: defsWithCounts,
+        filteredCount,
+      };
     }),
   );
 

@@ -113,6 +113,7 @@ function RouteComponent() {
       products={category.products}
       defs={category.defs}
       filters={filters}
+      filteredCount={category.filteredCount ?? null}
       sort={search.sort}
       onSortChange={handleSortChange}
       onToggleText={(attr, value) =>

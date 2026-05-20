@@ -2,9 +2,19 @@ import { cn } from "#/lib/utils";
 import type { FacetValueDisplay } from "#/lib/filters/types";
 
 /**
+ * True when this value is "dead" under the current filter set — no
+ * products match it. Selected values are explicitly excluded: by
+ * definition a selected value defines part of the currently-visible set
+ * and shouldn't be muted even if its narrowed count happens to be 0.
+ */
+export function isZeroCount(count?: FacetValueDisplay): boolean {
+  return count?.kind === "count" && count.value === 0;
+}
+
+/**
  * Small numeric badge rendered next to a filter value. Shape:
  *
- *  - kind="count" / kind="selected" -> plain "N"
+ *  - kind="count" / kind="selected" -> plain "N"  (muted when N === 0)
  *  - kind="delta"                    -> "+N" (highlighted variant)
  *
  * When the loader hasn't populated counts (e.g. the "all" pseudo-category
@@ -34,7 +44,10 @@ export function CountBadge({
   return (
     <span
       className={cn(
-        "text-[11px] tabular-nums text-ink-soft tracking-[0.02em] leading-none",
+        "text-[11px] tabular-nums tracking-[0.02em] leading-none",
+        n === 0 && count.kind === "count"
+          ? "text-ink-soft/40"
+          : "text-ink-soft",
         className,
       )}
     >

@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { categoryFacetIndexes } from "#/db/schema";
+import { computeFacetCounts } from "#/lib/filters/compute";
 import type { Db } from "#/lib/filters/build";
 import type {
   FacetCounts,
@@ -48,21 +49,53 @@ export function filterStateToSelections(state: FilterState): FilterSelections {
 
 /**
  * Returns a new def list with per-value `count` populated from the facet
- * counts payload. For family axes (`def.specificAttribute` is set), child
- * counts are looked up under the specific attribute's facet map.
+ * counts payload.
+ *
+ * Family-relaxed children: per the URL contract in `url.ts`, selecting a
+ * specific value (e.g. `color=Indigo Bloom`) *clears* any active family
+ * selection on the same axis (e.g. `colorFamily=blue`). So when the user
+ * has `colorFamily=blue` active and is viewing the specifics under a
+ * different family root (e.g. expanded "red"), the count we display must
+ * reflect what they'd actually get *after* clicking — i.e. with the
+ * `colorFamily=blue` selection relaxed out. We do that by running
+ * `computeFacetCounts` a second time without the family axis, lazily and
+ * only for axes that actually have a selection.
  */
 export function attachCounts(
   defs: FilterDef[],
   counts: FacetCounts,
+  payload: FacetIndexPayload,
+  selections: FilterSelections,
 ): FilterDef[] {
+  const relaxedByFamilyAttr = new Map<string, FacetCounts>();
+  const relaxedFor = (familyAttr: string): FacetCounts => {
+    let r = relaxedByFamilyAttr.get(familyAttr);
+    if (!r) {
+      const rest: FilterSelections = { ...selections };
+      delete rest[familyAttr];
+      r = computeFacetCounts(payload, rest);
+      relaxedByFamilyAttr.set(familyAttr, r);
+    }
+    return r;
+  };
+
   return defs.map((def): FilterDef => {
     if (def.kind !== "text") return def;
-    const familyFacet = counts.facets[def.attributeName] ?? {};
-    const specificFacet = def.specificAttribute
-      ? (counts.facets[def.specificAttribute] ?? {})
-      : null;
+    const familyAttr = def.attributeName;
+    const specAttr = def.specificAttribute;
+    const familyFacet = counts.facets[familyAttr] ?? {};
+    const specificFacet = specAttr ? (counts.facets[specAttr] ?? {}) : null;
+    const selectedFamilies = new Set(selections[familyAttr] ?? []);
+    const hasFamilySelection = selectedFamilies.size > 0;
 
     const values: FilterValueOption[] = def.values.map((v) => {
+      const familyRootSelected = selectedFamilies.has(v.value);
+      // If a family selection exists and *this* root isn't the selected one,
+      // clicking a child specific would clear the family axis. Show the
+      // post-click count by relaxing the family axis when scoring children.
+      const useRelaxedChildren =
+        hasFamilySelection && !familyRootSelected && !!specAttr;
+
       const next: FilterValueOption = {
         value: v.value,
         label: v.label,
@@ -70,20 +103,20 @@ export function attachCounts(
         count: familyFacet[v.value],
       };
       if (v.children) {
+        const childFacet = useRelaxedChildren
+          ? (relaxedFor(familyAttr).facets[specAttr!] ?? {})
+          : (specificFacet ?? {});
         next.children = v.children.map((c) => ({
           value: c.value,
           label: c.label,
           swatchHex: c.swatchHex,
-          count: specificFacet ? specificFacet[c.value] : undefined,
+          count: childFacet[c.value],
         }));
       }
       return next;
     });
 
-    const next: TextFilterDef = {
-      ...def,
-      values,
-    };
-    return next;
+    const result: TextFilterDef = { ...def, values };
+    return result;
   });
 }

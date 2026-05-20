@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import * as z from "zod";
 import type { AssetVariant } from "#/db/schema";
 import { withDb } from "#/db/with-db";
-import { defaultSrc, imageSrcSet } from "#/lib/media";
+import { defaultSrc, imageSrcSet } from "#/lib/media.server";
 import { attrsToRecord, pickImage, type ImageRole } from "#/lib/variant-match";
 import {
   flattenImage,

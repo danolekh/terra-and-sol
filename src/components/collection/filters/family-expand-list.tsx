@@ -1,7 +1,7 @@
 import * as React from "react";
 import { cn } from "#/lib/utils";
 import { CheckList } from "./check-list";
-import { CountBadge } from "./count-badge";
+import { CountBadge, isZeroCount } from "./count-badge";
 import type { TextFilterDef } from "#/lib/filters/types";
 
 /**
@@ -34,18 +34,25 @@ export function FamilyExpandList({
           const isExpanded = expanded === opt.value;
           const hasChildren =
             !!opt.children && opt.children.length > 0 && !!def.specificAttribute;
+          const muted = !sel && isZeroCount(opt.count);
           return (
             <div key={opt.value} className="inline-flex items-center">
               <button
                 type="button"
-                onClick={() => onToggleFamily(opt.value)}
+                onClick={() => {
+                  if (!muted) onToggleFamily(opt.value);
+                }}
                 title={opt.label}
+                disabled={muted}
+                aria-disabled={muted}
                 className={cn(
-                  "inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px] tracking-[0.02em] border transition-colors cursor-pointer",
+                  "inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px] tracking-[0.02em] border transition-colors",
                   hasChildren ? "pr-1.5" : "",
-                  sel
-                    ? "bg-navy text-cream border-navy"
-                    : "bg-paper text-navy border-line hover:border-navy",
+                  muted
+                    ? "opacity-50 cursor-default bg-paper text-navy border-line"
+                    : sel
+                      ? "bg-navy text-cream border-navy cursor-pointer"
+                      : "bg-paper text-navy border-line hover:border-navy cursor-pointer",
                 )}
               >
                 <span>{opt.label}</span>

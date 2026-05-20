@@ -56,6 +56,12 @@ export type CollectionListingProps = {
   products: readonly CollectionProduct[];
   defs: readonly FilterDef[];
   filters: FilterState;
+  /**
+   * Total products matching the current filter set (from the facet index).
+   * May exceed `products.length` because the grid query caps at 48. `null`
+   * for the "all" pseudo-category, which has no facet index in v1.
+   */
+  filteredCount: number | null;
   sort: CollectionPageSortValue;
   onSortChange: (s: CollectionPageSortValue) => void;
   onToggleText: (attributeName: string, value: string) => void;
@@ -77,6 +83,7 @@ export function CollectionListing({
   products,
   defs,
   filters,
+  filteredCount,
   sort,
   onSortChange,
   onToggleText,
@@ -184,7 +191,9 @@ export function CollectionListing({
                   )}
                 </button>
                 <span className="mono">
-                  {products.length} of {products.length} pieces
+                  {filteredCount !== null && filteredCount > products.length
+                    ? `${products.length} of ${filteredCount} pieces`
+                    : `${filteredCount ?? products.length} pieces`}
                 </span>
               </div>
               <div className="flex items-center gap-4">

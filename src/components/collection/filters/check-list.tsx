@@ -1,6 +1,6 @@
 import { cn } from "#/lib/utils";
 import type { FacetValueDisplay } from "#/lib/filters/types";
-import { CountBadge } from "./count-badge";
+import { CountBadge, isZeroCount } from "./count-badge";
 
 export type CheckListOption = {
   value: string;
@@ -21,9 +21,18 @@ export function CheckList({
     <ul className="list-none p-0 m-0 flex flex-col gap-2.5">
       {options.map((opt) => {
         const sel = active.includes(opt.value);
+        const muted = !sel && isZeroCount(opt.count);
         return (
           <li key={opt.value}>
-            <label className="flex items-center gap-2.5 cursor-pointer text-[13px] text-navy">
+            <label
+              aria-disabled={muted}
+              className={cn(
+                "flex items-center gap-2.5 text-[13px] text-navy",
+                muted
+                  ? "opacity-50 pointer-events-none cursor-default"
+                  : "cursor-pointer",
+              )}
+            >
               <span
                 className={cn(
                   "w-4 h-4 border border-line inline-flex items-center justify-center text-cream text-[11px] leading-none",
@@ -35,7 +44,10 @@ export function CheckList({
               <input
                 type="checkbox"
                 checked={sel}
-                onChange={() => onToggle(opt.value)}
+                disabled={muted}
+                onChange={() => {
+                  if (!muted) onToggle(opt.value);
+                }}
                 className="hidden"
               />
               <span className="flex-1">{opt.label}</span>
