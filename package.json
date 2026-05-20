@@ -23,6 +23,7 @@
     "db:seed:planters": "tsx scripts/seed-planters.ts",
     "db:seed:artisans": "tsx scripts/seed-artisans.ts",
     "db:refresh-facets": "tsx scripts/refresh-facets.ts",
+    "db:backfill-migrations": "tsx scripts/db-backfill-migrations.ts",
     "db:inspect": "tsx scripts/inspect-category.ts",
     "ingest:images": "tsx scripts/ingest-images.ts",
     "generate:images": "tsx scripts/generate-images.ts",
