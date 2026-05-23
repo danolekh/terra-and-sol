@@ -30,7 +30,12 @@ export function SwatchFamilyPicker({
     <div>
       <div className="grid grid-cols-5 gap-2.5">
         {def.values.map((opt) => {
-          const sel = activeFamilies.includes(opt.value);
+          const familyDirect = activeFamilies.includes(opt.value);
+          const childValues = (opt.children ?? []).map((c) => c.value);
+          const allChildrenIn =
+            childValues.length > 0 &&
+            childValues.every((c) => activeSpecifics.includes(c));
+          const sel = familyDirect || allChildrenIn;
           const isExpanded = expanded === opt.value;
           const hasChildren =
             !!opt.children && opt.children.length > 0 && !!def.specificAttribute;
@@ -64,9 +69,9 @@ export function SwatchFamilyPicker({
                     style={{ background: opt.swatchHex ?? "#d4cfc4" }}
                   />
                 </span>
-                <span className="text-[9.5px] text-ink-soft tracking-[0.04em] flex items-center gap-1">
-                  <span>{opt.label}</span>
-                  <CountBadge count={opt.count} />
+                <span className="text-[9.5px] text-ink-soft tracking-[0.04em] flex flex-col items-center gap-0.5 max-w-[60px] text-center">
+                  <span className="truncate max-w-full">{opt.label}</span>
+                  <CountBadge count={opt.count} className="text-[9px]" />
                 </span>
               </button>
               {hasChildren && (
@@ -99,6 +104,7 @@ export function SwatchFamilyPicker({
         <ExpandedSpecifics
           def={def}
           familyValue={expanded}
+          activeFamilies={activeFamilies}
           activeSpecifics={activeSpecifics}
           onToggleSpecific={onToggleSpecific}
         />
@@ -110,11 +116,13 @@ export function SwatchFamilyPicker({
 function ExpandedSpecifics({
   def,
   familyValue,
+  activeFamilies,
   activeSpecifics,
   onToggleSpecific,
 }: {
   def: TextFilterDef;
   familyValue: string;
+  activeFamilies: readonly string[];
   activeSpecifics: readonly string[];
   onToggleSpecific: (value: string) => void;
 }) {
@@ -123,10 +131,11 @@ function ExpandedSpecifics({
   const children = family.children ?? [];
   if (children.length === 0) return null;
   const familyHex = family.swatchHex ?? "#d4cfc4";
+  const familySelected = activeFamilies.includes(familyValue);
   return (
     <ul className="list-none p-0 mt-3 flex flex-col gap-2 border-t border-line pt-3">
       {children.map((c) => {
-        const sel = activeSpecifics.includes(c.value);
+        const sel = activeSpecifics.includes(c.value) || familySelected;
         const muted = !sel && isZeroCount(c.count);
         return (
           <li key={c.value}>

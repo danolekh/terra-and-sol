@@ -1,5 +1,5 @@
 import type { AssetVariant } from "#/db/schema";
-import { defaultSrc, imageSrcSet } from "#/lib/media.server";
+import { defaultSrc, imageSrcSet } from "#/lib/media";
 import type { ImageRole } from "#/lib/variant-match";
 
 // The `src` attribute we bake at the loader. The browser actually picks

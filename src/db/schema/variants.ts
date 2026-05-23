@@ -1,26 +1,22 @@
 import {
-  pgTable,
+  sqliteTable,
   text,
-  uuid,
-  decimal,
+  numeric,
   index,
-} from "drizzle-orm/pg-core";
+} from "drizzle-orm/sqlite-core";
 import { products } from "./products";
 
-export const variants = pgTable(
+export const variants = sqliteTable(
   "variants",
   {
-    id: uuid("id").primaryKey(),
+    id: text("id").primaryKey(),
     sku: text("sku").unique().notNull(),
-    productId: uuid("product_id")
+    productId: text("product_id")
       .references(() => products.id, {
         onDelete: "cascade",
       })
       .notNull(),
-    price: decimal("price", {
-      precision: 8,
-      scale: 2,
-    }).notNull(),
+    price: numeric("price").notNull(),
   },
   (table) => [
     index("variants_product_price_idx").on(table.productId, table.price),

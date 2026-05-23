@@ -1,9 +1,17 @@
 import { createServerFn } from "@tanstack/react-start";
-import { and as sqlAnd, eq as sqlEq } from "drizzle-orm";
+import {
+  and as sqlAnd,
+  asc as sqlAscFn,
+  eq as sqlEq,
+  sql,
+} from "drizzle-orm";
 import * as z from "zod";
-import { products as productsTable } from "#/db/schema";
-import { withDb } from "#/db/with-db";
-import { attrsToRecord, pickImage } from "#/lib/variant-match";
+import {
+  products as productsTable,
+  variants as variantsTable,
+} from "#/db/schema";
+import { withDb, type Db } from "#/db/with-db.server";
+import { attrsToRecord, matchesAll, pickImage } from "#/lib/variant-match";
 import type { FilterDef } from "#/lib/filters/types";
 import {
   buildFilterDefs,
@@ -25,6 +33,8 @@ import {
   toCardImage,
   type ProductImage,
 } from "./images";
+import { loadRatingsByProductId } from "./products";
+import { reviewAggregateCTE } from "./reviews";
 
 // ---------------------------------------------------------------------------
 // Collection page — filter-aware product listing.
@@ -43,8 +53,28 @@ import {
 
 const searchValueSchema = z.union([z.string(), z.array(z.string())]).optional();
 
+const sortSchema = z
+  .enum(["featured", "rating", "price-asc", "price-desc"])
+  .optional()
+  .default("featured");
+
 function eqProductCategory(categoryId: string) {
   return sqlEq(productsTable.categoryId, categoryId);
+}
+
+// Per-product MIN(price) CTE, used for price sorting. Mirrors the
+// `frontVariant` relation's "cheapest variant" semantics but expresses it
+// as a single aggregate column suitable for ORDER BY.
+function frontPriceCTE(db: Db) {
+  return db.$with("front_price").as(
+    db
+      .select({
+        productId: variantsTable.productId,
+        minPrice: sql<number>`min(${variantsTable.price})`.as("min_price"),
+      })
+      .from(variantsTable)
+      .groupBy(variantsTable.productId),
+  );
 }
 
 export const getCollectionPageData = createServerFn({ method: "GET" })
@@ -52,6 +82,7 @@ export const getCollectionPageData = createServerFn({ method: "GET" })
     z.object({
       slug: z.string(),
       search: z.record(z.string(), searchValueSchema).optional(),
+      sort: sortSchema,
     }),
   )
   .handler(({ data }) =>
@@ -85,17 +116,50 @@ export const getCollectionPageData = createServerFn({ method: "GET" })
       // Step 1: resolve the matching product id list. We use a thin select
       // (just ids) so the EXISTS-heavy query stays compact, then re-load
       // with relational queries to keep the existing card mapping logic.
-      const idRows = await db
-        .select({ id: productsTable.id })
-        .from(productsTable)
-        .where(
-          categoryId
-            ? whereClause
-              ? sqlAnd(eqProductCategory(categoryId), whereClause)
-              : eqProductCategory(categoryId)
-            : (whereClause ?? undefined),
-        )
-        .limit(48);
+      // Sort is applied here so the 48-row cap respects the user's order.
+      const baseWhere = categoryId
+        ? whereClause
+          ? sqlAnd(eqProductCategory(categoryId), whereClause)
+          : eqProductCategory(categoryId)
+        : (whereClause ?? undefined);
+
+      const sort = data.sort;
+      let idRows: { id: string }[];
+      if (sort === "rating") {
+        const ratingCte = reviewAggregateCTE(db);
+        idRows = await db
+          .with(ratingCte)
+          .select({ id: productsTable.id })
+          .from(productsTable)
+          .leftJoin(ratingCte, sqlEq(ratingCte.productId, productsTable.id))
+          .where(baseWhere)
+          .orderBy(
+            sql`${ratingCte.avgRating} desc nulls last`,
+            sql`${ratingCte.reviewCount} desc nulls last`,
+            sqlAscFn(productsTable.id),
+          )
+          .limit(48);
+      } else if (sort === "price-asc" || sort === "price-desc") {
+        const priceCte = frontPriceCTE(db);
+        const priceOrder =
+          sort === "price-asc"
+            ? sql`${priceCte.minPrice} asc nulls last`
+            : sql`${priceCte.minPrice} desc nulls last`;
+        idRows = await db
+          .with(priceCte)
+          .select({ id: productsTable.id })
+          .from(productsTable)
+          .leftJoin(priceCte, sqlEq(priceCte.productId, productsTable.id))
+          .where(baseWhere)
+          .orderBy(priceOrder, sqlAscFn(productsTable.id))
+          .limit(48);
+      } else {
+        idRows = await db
+          .select({ id: productsTable.id })
+          .from(productsTable)
+          .where(baseWhere)
+          .limit(48);
+      }
 
       const ids = idRows.map((r) => r.id);
       const rawProducts =
@@ -129,6 +193,9 @@ export const getCollectionPageData = createServerFn({ method: "GET" })
                       },
                     },
                   },
+                  // We don't pass orderBy here; matchedAttributes already
+                  // returns the *first* variant that satisfies the filter,
+                  // and we find that same variant by attributes below.
                 },
                 images: { with: imageWith },
               },
@@ -140,25 +207,37 @@ export const getCollectionPageData = createServerFn({ method: "GET" })
         .map((id) => byId.get(id))
         .filter((p): p is (typeof rawProducts)[number] => Boolean(p));
 
+      const ratings = await loadRatingsByProductId(
+        db,
+        ordered.map((p) => p.id),
+      );
       const productCards = ordered.map((p) => {
         const matchedAttrs = computeMatchedAttributes(p, filters);
+        const hasMatch = Object.keys(matchedAttrs).length > 0;
         // Use matched attrs for hero pick when present so the card shows the
         // variant that justified the filter match; fall back to frontVariant.
-        const heroSelections =
-          Object.keys(matchedAttrs).length > 0
-            ? matchedAttrs
-            : attrsToRecord(p.frontVariant.attributes);
+        const heroSelections = hasMatch
+          ? matchedAttrs
+          : attrsToRecord(p.frontVariant.attributes);
         const images = p.images.map(
           flattenImage as (i: (typeof p.images)[number]) => ProductImage,
         );
         const card = toCardImage(pickImage(images, "hero", heroSelections));
+        // Quick-add target: the variant that justified the filter match
+        // when filters are applied, otherwise the cheapest (front) variant.
+        const matchedVariantId = hasMatch
+          ? (p.variants.find((v) => matchesAll(v, matchedAttrs))?.id ??
+            p.frontVariant.id)
+          : p.frontVariant.id;
         return {
           id: p.id,
           name: p.name,
           slug: p.slug,
           frontVariant: p.frontVariant,
+          variantId: matchedVariantId,
           card,
           matchedAttributes: matchedAttrs,
+          rating: ratings.get(p.id) ?? null,
         };
       });
 

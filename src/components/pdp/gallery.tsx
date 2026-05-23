@@ -28,8 +28,8 @@ export function PdpGallery({
 
   if (images.length === 0) {
     return (
-      <div className="grid grid-cols-[64px_1fr] gap-4">
-        <div className="h-[640px]" />
+      <div className="grid grid-cols-[64px_1fr] gap-4 max-sm:grid-cols-1">
+        <div className="h-[640px] max-sm:hidden" />
         <div
           className="aspect-[4/5] w-full bg-cream-warm"
           role="img"
@@ -50,15 +50,15 @@ export function PdpGallery({
   };
 
   return (
-    <div className="grid grid-cols-[64px_1fr] gap-4 max-md:grid-cols-1">
-      <div className="flex flex-col gap-2.5 max-md:flex-row max-md:overflow-x-auto">
+    <div className="grid grid-cols-[64px_1fr] gap-4 max-sm:flex max-sm:flex-col max-sm:gap-2.5">
+      <div className="flex flex-col gap-2.5 max-sm:flex-row max-sm:overflow-x-auto max-sm:order-2 max-sm:gap-2 no-scrollbar">
         {images.map((img, i) => (
           <button
             key={img.id}
             type="button"
             onClick={() => onSelect(i)}
             aria-label={`View ${img.alt}`}
-            className="size-16 p-0 border-none bg-transparent cursor-pointer relative shrink-0"
+            className="size-16 p-0 border-none bg-transparent cursor-pointer relative shrink-0 max-sm:size-14"
           >
             <div
               className={cn(

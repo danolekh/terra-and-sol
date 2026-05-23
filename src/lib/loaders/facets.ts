@@ -3,6 +3,7 @@ import { categoryFacetIndexes } from "#/db/schema";
 import { computeFacetCounts } from "#/lib/filters/compute";
 import type { Db } from "#/lib/filters/build";
 import type {
+  BooleanFilterDef,
   FacetCounts,
   FacetIndexPayload,
   FilterDef,
@@ -80,6 +81,12 @@ export function attachCounts(
   };
 
   return defs.map((def): FilterDef => {
+    if (def.kind === "boolean") {
+      const trueCount = counts.facets[def.attributeName]?.["true"];
+      if (!trueCount) return def;
+      const result: BooleanFilterDef = { ...def, count: trueCount };
+      return result;
+    }
     if (def.kind !== "text") return def;
     const familyAttr = def.attributeName;
     const specAttr = def.specificAttribute;

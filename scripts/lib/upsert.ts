@@ -22,6 +22,8 @@ import {
   categoryAttributes,
   products,
   productAttributes,
+  reviews,
+  users,
   variants,
   variantAttributes,
 } from "#/db/schema";
@@ -452,6 +454,81 @@ export async function upsertArtisanQa(
       set: {
         question: excluded(artisanQa.question),
         answer: excluded(artisanQa.answer),
+      },
+    });
+}
+
+// ---------------------------------------------------------------------------
+// Reviews + seed users
+// ---------------------------------------------------------------------------
+
+export type SeedUserRow = {
+  email: string;
+  firstName: string;
+  lastName: string;
+  passwordHash: string;
+};
+
+export async function upsertSeedUserByEmail(
+  tx: Tx,
+  row: SeedUserRow,
+): Promise<{ id: string }> {
+  const [r] = await tx
+    .insert(users)
+    .values({
+      id: randomUUID(),
+      email: row.email,
+      firstName: row.firstName,
+      lastName: row.lastName,
+      passwordHash: row.passwordHash,
+    })
+    .onConflictDoUpdate({
+      target: users.email,
+      set: {
+        firstName: row.firstName,
+        lastName: row.lastName,
+        updatedAt: new Date(),
+      },
+    })
+    .returning({ id: users.id });
+  return r;
+}
+
+export type ReviewSeedRow = {
+  productId: string;
+  userId: string;
+  rating: number;
+  title: string;
+  body: string;
+  verified: boolean;
+  createdAt: Date;
+};
+
+export async function upsertReviewByProductAndUser(
+  tx: Tx,
+  row: ReviewSeedRow,
+): Promise<void> {
+  await tx
+    .insert(reviews)
+    .values({
+      productId: row.productId,
+      userId: row.userId,
+      rating: row.rating,
+      title: row.title,
+      body: row.body,
+      verified: row.verified,
+      createdAt: row.createdAt,
+      updatedAt: row.createdAt,
+    })
+    .onConflictDoUpdate({
+      target: [reviews.productId, reviews.userId],
+      set: {
+        rating: row.rating,
+        title: row.title,
+        body: row.body,
+        verified: row.verified,
+        createdAt: row.createdAt,
+        updatedAt: row.createdAt,
       },
     });
 }

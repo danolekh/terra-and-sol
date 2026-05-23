@@ -1,20 +1,26 @@
 import * as React from "react";
 import { Link } from "@tanstack/react-router";
 import { cn } from "#/lib/utils";
-import { addToCart } from "#/lib/cart-stub";
+import { addToCart } from "#/lib/cart/store";
+import { openCartDrawer } from "#/components/cart/cart-drawer-controller";
 import { formatPrice } from "#/lib/format";
+import { Stars } from "#/components/ui/stars";
 
 export interface PairCardData {
   id: string;
   slug: string;
   name: string;
   price: string;
+  variantId: string;
+  /** Front variant SKU — routes the card to the per-SKU PDP. */
+  sku: string;
   origin?: string;
   image?: string;
   srcSet?: string;
   altText?: string;
   blurDataUri?: string | null;
   dominantColorHex?: string | null;
+  rating?: { avg: number; count: number } | null;
 }
 
 export function PairCard({ product }: { product: PairCardData }) {
@@ -22,7 +28,8 @@ export function PairCard({ product }: { product: PairCardData }) {
   const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart(product.id, 1);
+    void addToCart(product.variantId, 1);
+    openCartDrawer();
   };
 
   return (
@@ -32,8 +39,8 @@ export function PairCard({ product }: { product: PairCardData }) {
       onMouseLeave={() => setHovered(false)}
     >
       <Link
-        to="/product/$slug"
-        params={{ slug: product.slug }}
+        to="/product/$slug/$sku"
+        params={{ slug: product.slug, sku: product.sku.toLowerCase() }}
         preload="intent"
         className="block"
       >
@@ -72,11 +79,16 @@ export function PairCard({ product }: { product: PairCardData }) {
             <div className="font-display text-[17px] text-navy">
               {product.name}
             </div>
-            {product.origin && (
+            {product.rating && product.rating.count > 0 ? (
+              <div className="inline-flex items-center gap-1.5 text-[11px] text-ink-soft mt-0.5">
+                <Stars n={product.rating.avg} size={11} />
+                <span>({product.rating.count})</span>
+              </div>
+            ) : product.origin ? (
               <div className="text-[11px] text-ink-soft mt-0.5">
                 {product.origin}
               </div>
-            )}
+            ) : null}
           </div>
           <div className="text-[13px] text-terra font-bold">{formatPrice(product.price)}</div>
         </div>

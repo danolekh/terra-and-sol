@@ -22,6 +22,7 @@
     "db:seed:mugs": "tsx scripts/seed-mugs.ts",
     "db:seed:planters": "tsx scripts/seed-planters.ts",
     "db:seed:artisans": "tsx scripts/seed-artisans.ts",
+    "db:seed:reviews": "tsx scripts/seed-reviews.ts",
     "db:refresh-facets": "tsx scripts/refresh-facets.ts",
     "db:backfill-migrations": "tsx scripts/db-backfill-migrations.ts",
     "db:inspect": "tsx scripts/inspect-category.ts",
@@ -33,6 +34,7 @@
   "dependencies": {
     "@base-ui/react": "^1.4.1",
     "@cloudflare/vite-plugin": "^1.26.0",
+    "@noble/hashes": "^2.2.0",
     "@tailwindcss/vite": "^4.1.18",
     "@tanstack/react-devtools": "latest",
     "@tanstack/react-form": "latest",
@@ -46,6 +48,7 @@
     "drizzle-kit": "1.0.0-beta.22",
     "drizzle-orm": "1.0.0-beta.22",
     "embla-carousel-react": "^8.6.0",
+    "libphonenumber-js": "^1.13.3",
     "lucide-react": "^0.545.0",
     "pg": "^8.16.3",
     "react": "^19.2.0",
@@ -64,11 +67,13 @@
     "@tanstack/devtools-vite": "latest",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/react": "^16.3.0",
+    "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^22.10.2",
     "@types/pg": "^8.15.6",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.0.1",
+    "better-sqlite3": "^12.10.0",
     "blurhash": "^2.0.5",
     "dotenv": "^17.3.1",
     "hono": "^4.12.18",
@@ -82,6 +87,7 @@
   },
   "pnpm": {
     "onlyBuiltDependencies": [
+      "better-sqlite3",
       "esbuild",
       "lightningcss",
       "sharp"

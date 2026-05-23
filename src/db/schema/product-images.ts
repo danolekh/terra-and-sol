@@ -1,21 +1,16 @@
+import { sql } from "drizzle-orm";
 import {
-  pgTable,
-  uuid,
+  sqliteTable,
   text,
-  varchar,
   integer,
-  boolean,
-  timestamp,
   index,
   unique,
-  pgEnum,
-  jsonb,
-} from "drizzle-orm/pg-core";
-import { products } from "./products"; // adjust to your layout
+} from "drizzle-orm/sqlite-core";
+import { products } from "./products";
 
 /**
  * A pre-generated, smaller copy of a media asset. One entry per (width, format)
- * tuple. Stored as a jsonb array on media_assets — see `variants` below.
+ * tuple. Stored as a JSON array on media_assets — see `variants` below.
  *
  * `width` is the actual pixel width of the variant after capping; we never
  * upscale, so a 600 px original gets [240, 480, 600] not the full ladder.
@@ -44,8 +39,11 @@ export type AssetVariant = {
  *   portrait  — artisan portrait (face). Drives the artisan page hero + maker badge.
  *   studio    — artisan studio / workplace wide shot
  *   process   — artisan hands at work / a single craft step
+ *
+ * SQLite has no native enum type; we constrain at the column with
+ * `text(..., { enum: imageRoles })` and the values live as plain strings.
  */
-export const imageRoleEnum = pgEnum("image_role", [
+export const imageRoles = [
   "hero",
   "gallery",
   "lifestyle",
@@ -55,7 +53,9 @@ export const imageRoleEnum = pgEnum("image_role", [
   "portrait",
   "studio",
   "process",
-]);
+] as const;
+
+export type ImageRole = (typeof imageRoles)[number];
 
 // ---------------------------------------------------------------------------
 // media_assets — one canonical record per file, regardless of where it's used.
@@ -65,16 +65,16 @@ export const imageRoleEnum = pgEnum("image_role", [
 // the same asset (e.g. an artisan portrait shown on the artisan page AND in a
 // product story block) carries the same accessibility metadata everywhere.
 //
-export const mediaAssets = pgTable(
+export const mediaAssets = sqliteTable(
   "media_assets",
   {
-    id: uuid("id").primaryKey(),
+    id: text("id").primaryKey(),
 
     // Where the bytes live. A path/key into S3/R2/Cloudflare Images/etc.
     // We don't store a full URL — the CDN base is environment-dependent.
     storageKey: text("storage_key").notNull().unique(),
 
-    mimeType: varchar("mime_type", { length: 64 }).notNull(), // "image/webp", "image/jpeg"
+    mimeType: text("mime_type").notNull(), // "image/webp", "image/jpeg"
     width: integer("width").notNull(),
     height: integer("height").notNull(),
     bytes: integer("bytes").notNull(),
@@ -83,12 +83,15 @@ export const mediaAssets = pgTable(
     // variants yet (legacy uploads / partial failure) — the storefront falls
     // back to the original. Populated at upload time and by the backfill
     // script when the size ladder grows.
-    variants: jsonb("variants").$type<AssetVariant[]>().notNull().default([]),
+    variants: text("variants", { mode: "json" })
+      .$type<AssetVariant[]>()
+      .notNull()
+      .default([]),
 
     // For the LQIP/skeleton. Either a blurhash string or a single dominant
     // hex color. Cheap to compute on upload, makes ISR pages feel instant.
     blurhash: text("blurhash"),
-    dominantColorHex: varchar("dominant_color_hex", { length: 7 }), // "#2C3E7B"
+    dominantColorHex: text("dominant_color_hex"), // "#2C3E7B"
 
     // A tiny `data:image/png;base64,...` decoded from the blurhash at upload
     // time. Used as the `<img>` background while bytes load — much nicer than
@@ -101,12 +104,16 @@ export const mediaAssets = pgTable(
     // AI provenance. Capturing the prompt is what lets you regenerate a
     // consistent set later (e.g. when you swap image models or add a new
     // color variant in the same visual style).
-    aiGenerated: boolean("ai_generated").default(false).notNull(),
+    aiGenerated: integer("ai_generated", { mode: "boolean" })
+      .default(false)
+      .notNull(),
     aiPrompt: text("ai_prompt"),
-    aiModel: varchar("ai_model", { length: 64 }), // "imagen-4", "dall-e-3", etc.
+    aiModel: text("ai_model"), // "imagen-4", "dall-e-3", etc.
     aiSeed: text("ai_seed"), // string because seeds vary by provider
 
-    createdAt: timestamp("created_at").defaultNow().notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .default(sql`(unixepoch())`)
+      .notNull(),
   },
   (t) => [
     // Look up by storage key when reconciling against the bucket.
@@ -125,31 +132,34 @@ export type NewMediaAsset = typeof mediaAssets.$inferInsert;
 // product_image_filters below. This is deliberate (see prior discussion):
 // it lets one image apply to "all Indigo variants" without duplicating rows.
 //
-export const productImages = pgTable(
+export const productImages = sqliteTable(
   "product_images",
   {
-    id: uuid("id").primaryKey(),
+    id: text("id").primaryKey(),
 
-    productId: uuid("product_id")
+    productId: text("product_id")
       .references(() => products.id, { onDelete: "cascade" })
       .notNull(),
 
-    mediaAssetId: uuid("media_asset_id")
+    mediaAssetId: text("media_asset_id")
       .references(() => mediaAssets.id, { onDelete: "restrict" })
       .notNull(),
 
-    role: imageRoleEnum("role").notNull().default("gallery"),
+    role: text("role", { enum: imageRoles }).notNull().default("gallery"),
 
     // Within (product, role), what order. Lower = earlier.
     position: integer("position").notNull().default(0),
 
-    // Convenience flag — exactly one hero per product is enforced by the
-    // partial unique index below. Strictly speaking redundant with
-    // role='hero' + position=0, but having it explicit makes "give me the
-    // hero" trivial and keeps the index simple.
-    isPrimary: boolean("is_primary").notNull().default(false),
+    // Convenience flag — exactly one hero per product would be enforced by a
+    // partial unique index (SQLite supports `CREATE UNIQUE INDEX ... WHERE`)
+    // if we ever add it. Today the seed pass enforces it in app code.
+    isPrimary: integer("is_primary", { mode: "boolean" })
+      .notNull()
+      .default(false),
 
-    createdAt: timestamp("created_at").defaultNow().notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .default(sql`(unixepoch())`)
+      .notNull(),
   },
   (t) => [
     // PDP queries: "all images for product X, ordered". This is THE hot path.
@@ -161,22 +171,12 @@ export const productImages = pgTable(
     // Same asset shouldn't be attached twice to the same product. If you want
     // an image to appear in two roles, that's still one row — duplicate
     // attachment is almost always a bug.
-    unique("product_images_product_asset_unique").on(t.productId, t.mediaAssetId),
-
-    // At most one primary image per product. Implement as a partial unique
-    // index on (product_id) WHERE is_primary = true. Drizzle doesn't have
-    // first-class syntax for this in all versions — if yours doesn't, drop
-    // this constraint definition here and add it via a migration:
-    //
-    //   CREATE UNIQUE INDEX product_images_one_primary_per_product
-    //     ON product_images (product_id) WHERE is_primary = true;
-    //
-    // Leaving a placeholder index name below to remind us. Comment out if
-    // your Drizzle version chokes on it.
-    // uniqueIndex("product_images_one_primary_per_product").on(t.productId).where(sql`${t.isPrimary} = true`),
+    unique("product_images_product_asset_unique").on(
+      t.productId,
+      t.mediaAssetId,
+    ),
   ],
 );
-
 
 // ---------------------------------------------------------------------------
 // product_image_filters — narrows an image to certain variant attribute values.
@@ -200,35 +200,44 @@ export const productImages = pgTable(
 // (color, glaze, material) — but if you ever filter by a numeric axis
 // (e.g. diameter_cm = 32 for the "size" photo), the column is here.
 //
-export const productImageFilters = pgTable(
+export const productImageFilters = sqliteTable(
   "product_image_filters",
   {
-    id: uuid("id").primaryKey(),
+    id: text("id").primaryKey(),
 
-    productImageId: uuid("product_image_id")
+    productImageId: text("product_image_id")
       .references(() => productImages.id, { onDelete: "cascade" })
       .notNull(),
 
-    attributeName: varchar("attribute_name", { length: 100 }).notNull(),
+    attributeName: text("attribute_name").notNull(),
 
     // Same three-of-which-one-is-set pattern as variantAttributes. Keeps
     // the join clean: filter row matches a variantAttributes row by
     // (attributeName, valueText) or (attributeName, valueNumeric), etc.
     valueText: text("value_text"),
-    valueNumeric: text("value_numeric"), // store as text to match decimal serialization, or use decimal()
-    valueBoolean: boolean("value_boolean"),
+    valueNumeric: text("value_numeric"), // store as text to match decimal serialization
+    valueBoolean: integer("value_boolean", { mode: "boolean" }),
   },
   (t) => [
     // An image can't filter on the same attribute twice (e.g. two color rows
     // would be contradictory — would match nothing).
-    unique("product_image_filters_unique_axis").on(t.productImageId, t.attributeName),
+    unique("product_image_filters_unique_axis").on(
+      t.productImageId,
+      t.attributeName,
+    ),
 
     // Hot path: given a variant's attributes, find images whose filter rows
     // all match. The query joins from variantAttributes ON
     // (attributeName, valueText/Numeric/Boolean) — so we want indexes that
     // mirror variantAttributes' filter indexes.
-    index("product_image_filters_text_idx").on(t.attributeName, t.valueText),
-    index("product_image_filters_numeric_idx").on(t.attributeName, t.valueNumeric),
+    index("product_image_filters_text_idx").on(
+      t.attributeName,
+      t.valueText,
+    ),
+    index("product_image_filters_numeric_idx").on(
+      t.attributeName,
+      t.valueNumeric,
+    ),
 
     // Lookup all filters for a given image (used when rendering the admin
     // UI's "this image applies to..." chip).

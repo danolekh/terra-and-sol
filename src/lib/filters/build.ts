@@ -9,7 +9,7 @@ import {
 } from "#/db/schema";
 import type { createDb } from "#/db";
 
-export type Db = ReturnType<typeof createDb>["db"];
+export type Db = ReturnType<typeof createDb>;
 import {
   byteLen,
   fromBase64,
@@ -112,13 +112,11 @@ export async function buildFacetIndex(
 
   const attributes: FacetIndexAttribute[] = [];
 
-  for (const attr of filterableAttrs) {
-    // TODO(range-buckets): numeric attrs are treated as discrete chips for v1.
-    const valueMasks = new Map<
-      string,
-      { label: string; mask: Uint8Array }
-    >();
-
+  async function buildAttributeValues(
+    attributeName: string,
+    scope: "product" | "variant",
+  ): Promise<FacetIndexValue[]> {
+    const valueMasks = new Map<string, { label: string; mask: Uint8Array }>();
     const addRow = (
       productId: string,
       row: {
@@ -139,7 +137,7 @@ export async function buildFacetIndex(
       setBit(bucket.mask, idx);
     };
 
-    if (attr.scope === "product") {
+    if (scope === "product") {
       const rows = await db
         .select({
           productId: productAttributes.productId,
@@ -150,7 +148,7 @@ export async function buildFacetIndex(
         .from(productAttributes)
         .where(
           and(
-            eq(productAttributes.attributeName, attr.attributeName),
+            eq(productAttributes.attributeName, attributeName),
             inArray(productAttributes.productId, productIds),
           ),
         );
@@ -167,17 +165,16 @@ export async function buildFacetIndex(
         .innerJoin(variants, eq(variants.id, variantAttributes.variantId))
         .where(
           and(
-            eq(variantAttributes.attributeName, attr.attributeName),
+            eq(variantAttributes.attributeName, attributeName),
             inArray(variants.productId, productIds),
           ),
         );
       for (const r of rows) addRow(r.productId, r);
     }
 
-    const values: FacetIndexValue[] = [...valueMasks.entries()]
+    return [...valueMasks.entries()]
       .sort((a, b) => a[0].localeCompare(b[0]))
       .map(([key, { label, mask }]) => {
-        // Mask byte length is fixed by size; toBase64 captures only set bits.
         if (mask.length !== byteLen(size)) {
           throw new Error("mask byte length mismatch");
         }
@@ -188,7 +185,11 @@ export async function buildFacetIndex(
           count: popcount(mask),
         };
       });
+  }
 
+  for (const attr of filterableAttrs) {
+    // TODO(range-buckets): numeric attrs are treated as discrete chips for v1.
+    const values = await buildAttributeValues(attr.attributeName, attr.scope);
     attributes.push({
       name: attr.attributeName,
       label: attr.displayLabel,
@@ -247,8 +248,73 @@ export async function buildFacetIndex(
     childrenByParent.set(c.parentId, arr);
   }
 
-  // Lookup table: specific (attributeName, valueText) -> mask. Built lazily
-  // from the masks we just generated.
+  // -------------------------------------------------------------------------
+  // Specific-mask synthesis.
+  //
+  // Family axes (e.g. colorFamily) are filterable, but their child specifics
+  // (e.g. `color`) are intentionally marked `isFilterable: false` so they
+  // don't render as their own sidebar section. The bitmap index still needs
+  // per-specific-value masks though — both because family-mask synthesis
+  // below ORs over them, and because the sidebar shows per-child counts
+  // when a family is expanded. We build them here, scoped to whichever
+  // attribute the specific actually lives under (read from its own
+  // categoryAttributes row when present; fall back to the family's scope).
+  // -------------------------------------------------------------------------
+
+  const filterableAttrNames = new Set(filterableAttrs.map((a) => a.attributeName));
+  const attrInIndex = new Set(attributes.map((a) => a.name));
+  const categoryAttrByName = new Map<string, AttrDef>(
+    attrRows.map((a) => [
+      a.attributeName,
+      {
+        attributeName: a.attributeName,
+        displayLabel: a.displayLabel,
+        dataType: a.dataType,
+        unit: a.unit,
+        displayOrder: a.displayOrder,
+        scope: a.scope,
+      },
+    ]),
+  );
+
+  const specificsToBuild = new Map<string, "product" | "variant">();
+  for (const root of familyRoots) {
+    if (!filterableAttrNames.has(root.attributeName)) continue;
+    const familyDef = filterableAttrs.find(
+      (a) => a.attributeName === root.attributeName,
+    );
+    const familyScope = familyDef?.scope ?? "variant";
+    const children = childrenByParent.get(root.id) ?? [];
+    for (const child of children) {
+      if (attrInIndex.has(child.attributeName)) continue;
+      if (specificsToBuild.has(child.attributeName)) continue;
+      const ownDef = categoryAttrByName.get(child.attributeName);
+      const scope: "product" | "variant" =
+        ownDef?.scope === "product" || ownDef?.scope === "variant"
+          ? ownDef.scope
+          : familyScope;
+      specificsToBuild.set(child.attributeName, scope);
+    }
+  }
+
+  for (const [specName, specScope] of specificsToBuild.entries()) {
+    const values = await buildAttributeValues(specName, specScope);
+    if (values.length === 0) continue;
+    const ownDef = categoryAttrByName.get(specName);
+    attributes.push({
+      name: specName,
+      label: ownDef?.displayLabel ?? specName,
+      scope: specScope,
+      dataType: "text",
+      unit: ownDef?.unit ?? null,
+      displayOrder: 9999,
+      values,
+    });
+    attrInIndex.add(specName);
+  }
+
+  // Lookup table: specific (attributeName, valueText) -> mask. Built from
+  // the (now-enlarged) `attributes` array.
   const specificMaskByKey = new Map<string, Uint8Array>();
   for (const a of attributes) {
     for (const v of a.values) {

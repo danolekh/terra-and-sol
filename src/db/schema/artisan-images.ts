@@ -1,13 +1,13 @@
+import { sql } from "drizzle-orm";
 import {
-  pgTable,
-  uuid,
+  sqliteTable,
+  text,
   integer,
-  timestamp,
   index,
   unique,
-} from "drizzle-orm/pg-core";
+} from "drizzle-orm/sqlite-core";
 import { artisans } from "./artisans";
-import { mediaAssets, imageRoleEnum } from "./product-images";
+import { mediaAssets, imageRoles } from "./product-images";
 
 // Mirror of `product_images`: attaches a media_asset to an artisan with a
 // role (portrait/studio/process/gallery) and a position. No filters table
@@ -15,19 +15,21 @@ import { mediaAssets, imageRoleEnum } from "./product-images";
 //
 // media_assets is reused as-is (see comment in product-images.ts: assets
 // can back any subject so alt-text + dominant color carry through).
-export const artisanImages = pgTable(
+export const artisanImages = sqliteTable(
   "artisan_images",
   {
-    id: uuid("id").primaryKey(),
-    artisanId: uuid("artisan_id")
+    id: text("id").primaryKey(),
+    artisanId: text("artisan_id")
       .references(() => artisans.id, { onDelete: "cascade" })
       .notNull(),
-    mediaAssetId: uuid("media_asset_id")
+    mediaAssetId: text("media_asset_id")
       .references(() => mediaAssets.id, { onDelete: "restrict" })
       .notNull(),
-    role: imageRoleEnum("role").notNull().default("gallery"),
+    role: text("role", { enum: imageRoles }).notNull().default("gallery"),
     position: integer("position").notNull().default(0),
-    createdAt: timestamp("created_at").defaultNow().notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .default(sql`(unixepoch())`)
+      .notNull(),
   },
   (t) => [
     index("artisan_images_artisan_position_idx").on(t.artisanId, t.position),

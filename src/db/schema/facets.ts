@@ -1,10 +1,5 @@
-import {
-  pgTable,
-  uuid,
-  jsonb,
-  integer,
-  timestamp,
-} from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 import { categories } from "./categories";
 
 export type FacetIndexValue = {
@@ -31,13 +26,17 @@ export type FacetIndexPayload = {
   attributes: FacetIndexAttribute[];
 };
 
-export const categoryFacetIndexes = pgTable("category_facet_indexes", {
-  categoryId: uuid("category_id")
+export const categoryFacetIndexes = sqliteTable("category_facet_indexes", {
+  categoryId: text("category_id")
     .primaryKey()
     .references(() => categories.id, { onDelete: "cascade" }),
-  payload: jsonb("payload").$type<FacetIndexPayload>().notNull(),
+  payload: text("payload", { mode: "json" })
+    .$type<FacetIndexPayload>()
+    .notNull(),
   productCount: integer("product_count").notNull().default(0),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" })
+    .default(sql`(unixepoch())`)
+    .notNull(),
 });
 
 export type CategoryFacetIndex = typeof categoryFacetIndexes.$inferSelect;

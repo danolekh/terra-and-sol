@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
+import { eq, inArray } from "drizzle-orm";
 import * as z from "zod";
-import { withDb } from "#/db/with-db";
+import { products as productsTable } from "#/db/schema";
+import { withDb, type Db } from "#/db/with-db.server";
 import { attrsToRecord, pickImage } from "#/lib/variant-match";
 import {
     flattenArtisanImage,
@@ -14,6 +16,13 @@ import {
     type RawImage,
 } from "./images";
 import { buildPickers } from "./pickers";
+import {
+    loadProductRatingAggregate,
+    loadProductReviews,
+    reviewAggregateCTE,
+    type RatingAggregate,
+    type ReviewWithAuthor,
+} from "./reviews";
 
 export const getCategoryData = createServerFn({
     method: "GET",
@@ -53,6 +62,10 @@ export const getCategoryData = createServerFn({
                 },
             });
 
+            const ratings = await loadRatingsByProductId(
+                db,
+                products.map((p) => p.id),
+            );
             const mapped = products.map((p) => {
                 const images = p.images.map(flattenImage as (i: typeof p.images[number]) => ProductImage);
                 const card = toCardImage(
@@ -63,7 +76,9 @@ export const getCategoryData = createServerFn({
                     name: p.name,
                     slug: p.slug,
                     frontVariant: p.frontVariant,
+                    variantId: p.frontVariant.id,
                     card,
+                    rating: ratings.get(p.id) ?? null,
                 };
             });
 
@@ -108,6 +123,10 @@ export const getCategoryData = createServerFn({
 
         if (!category) return null;
 
+        const ratings = await loadRatingsByProductId(
+            db,
+            category.products.map((p) => p.id),
+        );
         // Pick one hero per product on the server so the card payload is
         // exactly one image, not the whole image set.
         const products = category.products.map((p) => {
@@ -120,13 +139,47 @@ export const getCategoryData = createServerFn({
                 name: p.name,
                 slug: p.slug,
                 frontVariant: p.frontVariant,
+                variantId: p.frontVariant.id,
                 card,
+                rating: ratings.get(p.id) ?? null,
             };
         });
 
         return { ...category, products };
     }),
 );
+
+export type ProductRating = { avg: number; count: number };
+
+// Bulk-load (avg, count) for a set of product ids in one query. Used by all
+// listing surfaces (collection, category, artisan profile). Products with
+// no reviews are absent from the returned map; callers default to null.
+export async function loadRatingsByProductId(
+    db: Db,
+    productIds: string[],
+): Promise<Map<string, ProductRating>> {
+    const out = new Map<string, ProductRating>();
+    if (productIds.length === 0) return out;
+    const cte = reviewAggregateCTE(db);
+    const rows = await db
+        .with(cte)
+        .select({
+            id: productsTable.id,
+            avg: cte.avgRating,
+            count: cte.reviewCount,
+        })
+        .from(productsTable)
+        .innerJoin(cte, eq(cte.productId, productsTable.id))
+        .where(inArray(productsTable.id, productIds));
+    for (const row of rows) {
+        if (row.count == null || Number(row.count) === 0) continue;
+        out.set(row.id, {
+            avg: Number(row.avg ?? 0),
+            count: Number(row.count),
+        });
+    }
+    return out;
+}
 
 export const getProductData = createServerFn({
     method: "GET",
@@ -237,11 +290,23 @@ export const getProductData = createServerFn({
               }
             : null;
 
+        const [ratingAggregate, reviewList] = await Promise.all([
+            loadProductRatingAggregate(db, product.id),
+            loadProductReviews(db, product.id),
+        ]);
+
         return {
             ...product,
             images,
             pickers,
             artisan,
+            ratingAggregate,
+            reviews: reviewList,
         };
     }),
 );
+
+export type ProductPageData = NonNullable<
+    Awaited<ReturnType<typeof getProductData>>
+>;
+export type { RatingAggregate, ReviewWithAuthor };

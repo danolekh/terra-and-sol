@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { categories } from "#/db/schema";
-import { withDb } from "#/db/with-db";
+import { withDb } from "#/db/with-db.server";
 import { flattenArtisanImage, type RawArtisanImage } from "./artisans";
 import { toCardImage } from "./images";
 

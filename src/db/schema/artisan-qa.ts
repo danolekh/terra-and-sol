@@ -1,22 +1,20 @@
 import {
-  pgTable,
-  serial,
-  uuid,
+  sqliteTable,
   integer,
   text,
   unique,
   index,
-} from "drizzle-orm/pg-core";
+} from "drizzle-orm/sqlite-core";
 import { artisans } from "./artisans";
 
 // Free-text Q&A pairs per artisan. Ordered by `position` so the seeded
 // order shows up consistently. The artisan page hides this section
 // entirely when the array is empty.
-export const artisanQa = pgTable(
+export const artisanQa = sqliteTable(
   "artisan_qa",
   {
-    id: serial("id").primaryKey(),
-    artisanId: uuid("artisan_id")
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    artisanId: text("artisan_id")
       .references(() => artisans.id, { onDelete: "cascade" })
       .notNull(),
     position: integer("position").notNull(),

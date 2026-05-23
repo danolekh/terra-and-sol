@@ -118,6 +118,46 @@ export function matchingAndSortedImages<T extends ImageLike>(
     .sort(sortImagesByRelevance)
 }
 
+// ---------------------------------------------------------------------------
+// SKU helpers — for the per-SKU PDP routing (`/product/<slug>/<sku>`).
+// ---------------------------------------------------------------------------
+
+/**
+ * URL-safe form of a SKU. We lowercase it; SKUs already use [A-Z0-9-] so
+ * no further transformation is needed.
+ */
+export function variantSkuPath(sku: string): string {
+  return sku.toLowerCase();
+}
+
+/**
+ * Find the variant whose SKU matches a URL segment (which is lowercased).
+ * Returns null if no match — caller is responsible for the 404 / fallback.
+ */
+export function findVariantBySku<T extends { sku: string }>(
+  variants: T[],
+  skuLower: string,
+): T | null {
+  return variants.find((v) => v.sku.toLowerCase() === skuLower) ?? null;
+}
+
+/**
+ * Resolve which SKU matches a partial attribute selection. Used when the
+ * variant picker changes an axis: we recompute the closest matching SKU
+ * and navigate to its URL. Falls back to the supplied variant when no
+ * combination exactly matches (e.g. a color exists only at certain sizes).
+ */
+export function resolveVariantSku<
+  V extends { sku: string; attributes: NamedAttr[] },
+>(
+  variants: V[],
+  selection: Record<string, string>,
+  fallback: V,
+): string {
+  const match = variants.find((v) => matchesAll(v, selection));
+  return variantSkuPath((match ?? fallback).sku);
+}
+
 /**
  * One image of `role` for the current selection. Strategy:
  *   1. A specifically-filtered image whose filters match `selections`.

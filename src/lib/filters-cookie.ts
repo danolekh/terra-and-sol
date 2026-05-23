@@ -36,3 +36,15 @@ export function writeFiltersOpenCookieClient(open: boolean) {
   if (typeof document === "undefined") return;
   document.cookie = `${FILTERS_OPEN_COOKIE}=${open ? "1" : "0"}; path=/; max-age=${ONE_YEAR_SECONDS}; samesite=lax`;
 }
+
+// Read the same cookie from `document.cookie` so the collection-page
+// loader can stay cookie-free (and therefore edge-cacheable). Falls back
+// to `false` during SSR / on the server.
+export function readFiltersOpenCookieClient(): boolean {
+  if (typeof document === "undefined") return false;
+  const prefix = `${FILTERS_OPEN_COOKIE}=`;
+  for (const part of document.cookie.split("; ")) {
+    if (part.startsWith(prefix)) return part.slice(prefix.length) === "1";
+  }
+  return false;
+}

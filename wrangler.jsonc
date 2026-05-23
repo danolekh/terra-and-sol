@@ -1,17 +1,35 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "tanstack-start-app",
+  "name": "terra-and-sol",
   "compatibility_date": "2025-09-02",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry",
-  "hyperdrive": [
+  // Custom wrapper around @tanstack/react-start/server-entry that adds
+  // edge-cache headers for the public read server fns. See src/worker.ts
+  // — the framework's setResponseHeader inside server-fn handlers is
+  // dropped before the response leaves the worker.
+  "main": "src/worker.ts",
+  "d1_databases": [
     {
-      "binding": "HYPERDRIVE",
-      "id": "REPLACE_WITH_HYPERDRIVE_ID",
-      "localConnectionString": "postgres://postgres:example@localhost:5432/postgres"
+      "binding": "DB",
+      "database_name": "terra-sol-db",
+      "database_id": "c557e0bd-2ce8-470d-9aa4-2bcf83e56d3a",
+      "migrations_dir": "drizzle"
     }
   ],
   "vars": {
-    "MEDIA_BASE_URL": "http://localhost:9000/terra-sol-media"
-  }
+    "MEDIA_BASE_URL": "https://cdn.danolekh.com",
+    "POLAR_MODE": "mock"
+  },
+  // `drop-trailing-slash` serves /collection/plates directly from
+  // /collection/plates/index.html (no 307 to /collection/plates/).
+  // /collection/plates/ redirects once to /collection/plates, matching
+  // TanStack Router's canonical URL. Saves a redirect round-trip on
+  // every refresh.
+  "assets": {
+    "directory": "./dist/client",
+    "html_handling": "drop-trailing-slash"
+  },
+  "routes": [
+    { "pattern": "azulejo.danolekh.com", "custom_domain": true }
+  ]
 }

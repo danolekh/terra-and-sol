@@ -29,6 +29,8 @@ export function ArtisanProducts({ firstName, products }: ArtisanProductsProps) {
                 slug: p.slug,
                 name: p.name,
                 price: p.frontVariant.price,
+                variantId: p.variantId,
+                sku: p.frontVariant.sku,
                 image: p.card?.src,
                 srcSet: p.card?.srcSet,
                 width: p.card?.width,
@@ -36,6 +38,7 @@ export function ArtisanProducts({ firstName, products }: ArtisanProductsProps) {
                 altText: p.card?.alt,
                 blurDataUri: p.card?.blurDataUri,
                 dominantColorHex: p.card?.dominantColorHex,
+                rating: p.rating,
               }}
             />
           ))}

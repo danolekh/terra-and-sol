@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { Button } from "#/components/ui/button";
 import {
-  AzulejoStrip,
   AzulejoTileBackground,
   AZULEJO_TILE_URL,
 } from "#/components/ui/azulejo-strip";
@@ -25,6 +24,8 @@ function Home() {
     slug: p.slug,
     name: p.name,
     price: p.frontVariant.price,
+    variantId: p.variantId,
+    sku: p.frontVariant.sku,
     image: p.card?.src,
     srcSet: p.card?.srcSet,
     width: p.card?.width,
@@ -32,6 +33,7 @@ function Home() {
     altText: p.card?.alt,
     blurDataUri: p.card?.blurDataUri,
     dominantColorHex: p.card?.dominantColorHex,
+    rating: p.rating,
   }));
 
   return (
@@ -104,9 +106,8 @@ function Home() {
           ].map(({ icon, title, body }, i, arr) => (
             <div
               key={title}
-              className={`px-8 max-md:px-0 max-md:py-5 py-6 flex gap-4 items-start ${
-                i < arr.length - 1 ? "border-r border-line max-md:border-r-0 max-md:border-b" : ""
-              }`}
+              className={`px-8 max-md:px-0 max-md:py-5 py-6 flex gap-4 items-start ${i < arr.length - 1 ? "border-r border-line max-md:border-r-0 max-md:border-b" : ""
+                }`}
             >
               <span className="text-navy shrink-0">{icon}</span>
               <div>
@@ -143,12 +144,13 @@ function Home() {
           </div>
 
           {editProducts.length > 0 ? (
-            <div className="grid grid-cols-3 grid-rows-2 gap-4 max-md:grid-cols-1 max-md:grid-rows-none">
+            <div className="grid grid-cols-3 gap-4 max-md:grid-cols-1">
               {editProducts.map((p, i) => (
                 <ProductCard
                   key={p.id}
                   product={p}
                   large={i === 0}
+                  className={i === 0 ? "col-span-2 max-md:col-span-1" : undefined}
                 />
               ))}
             </div>
@@ -162,7 +164,6 @@ function Home() {
 
       {/* STORY BLOCK */}
       <section className="relative">
-        <AzulejoStrip />
         <div className="bg-navy text-cream">
           <div className="mx-auto max-w-[1440px] px-14 max-md:px-6 grid grid-cols-[1fr_1.2fr] gap-16 items-center py-20 max-lg:grid-cols-1 max-lg:gap-10">
             <div>
@@ -194,7 +195,6 @@ function Home() {
             </div>
           </div>
         </div>
-        <AzulejoStrip />
       </section>
     </main>
   );

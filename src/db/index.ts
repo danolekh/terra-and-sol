@@ -1,10 +1,7 @@
-import { drizzle } from 'drizzle-orm/node-postgres'
-import { Client } from 'pg'
+import { drizzle } from 'drizzle-orm/d1'
 import { relations } from './relations'
 import * as schema from './schema'
 
-export function createDb(connectionString: string) {
-  const client = new Client({ connectionString })
-  const db = drizzle({ client, schema, relations })
-  return { db, client }
+export function createDb(d1: D1Database) {
+  return drizzle(d1, { schema, relations })
 }

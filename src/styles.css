@@ -155,6 +155,42 @@ h4 {
     transform: translateY(-3px);
 }
 
+/* Hide scrollbars on horizontally-scrolling strips (mobile breadcrumb,
+   PDP gallery thumb rail). Visual chrome only — the strip still scrolls. */
+.no-scrollbar {
+    scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+/* Themed scrollbar for overflowing elements that benefit from a visible
+   scroll affordance (category chip strip, filter drawer bodies). Thin
+   rail tinted to match the navy line tokens; terra on hover. */
+.scrollbar-themed {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(20, 54, 91, 0.28) transparent;
+}
+.scrollbar-themed::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+.scrollbar-themed::-webkit-scrollbar-track {
+    background: transparent;
+}
+.scrollbar-themed::-webkit-scrollbar-thumb {
+    background-color: rgba(20, 54, 91, 0.22);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+.scrollbar-themed::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(194, 90, 44, 0.55);
+}
+.scrollbar-themed::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
 /* ───────────────────────── azulejo strip ───────────────────────── */
 /* Repeating SVG strip used as a decorative band under the header and
    around dark story sections. The SVG itself is defined inline below. */
@@ -278,6 +314,146 @@ input[type="range"].terra-range::-webkit-slider-runnable-track {
 input[type="range"].terra-range::-moz-range-track {
     background: transparent;
     height: 4px;
+}
+
+/* ───────────────────── static markdown pages ─────────────────────
+   Long-form content rendered by <StaticPage> via react-markdown. Reuses
+   the project's existing tokens instead of pulling in
+   @tailwindcss/typography. Scoped to .prose-static so it doesn't bleed
+   into other long-form blocks (PDP description, etc). */
+.prose-static {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--color-ink-soft);
+}
+.prose-static > * + * {
+    margin-top: 1em;
+}
+.prose-static h2 {
+    font-family: var(--font-display);
+    font-size: 30px;
+    line-height: 1.15;
+    color: var(--color-navy);
+    margin-top: 2.2em;
+    margin-bottom: 0.35em;
+    letter-spacing: -0.015em;
+}
+.prose-static h3 {
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1.2;
+    color: var(--color-navy);
+    margin-top: 1.6em;
+    margin-bottom: 0.25em;
+    letter-spacing: -0.01em;
+}
+.prose-static h4 {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--color-terra);
+    margin-top: 1.4em;
+    margin-bottom: 0.2em;
+}
+.prose-static p {
+    margin: 0;
+}
+.prose-static a {
+    color: var(--color-terra);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color 0.2s ease;
+}
+.prose-static a:hover {
+    color: var(--color-terra-deep);
+}
+.prose-static strong {
+    color: var(--color-ink);
+    font-weight: 600;
+}
+.prose-static em {
+    font-style: italic;
+    color: var(--color-ink);
+}
+.prose-static ul,
+.prose-static ol {
+    padding-left: 1.4em;
+    margin: 0;
+}
+.prose-static ul {
+    list-style: none;
+}
+.prose-static ul > li {
+    position: relative;
+    padding-left: 0.25em;
+}
+.prose-static ul > li::before {
+    content: "✦";
+    position: absolute;
+    left: -1.1em;
+    top: 0;
+    color: var(--color-gold-soft);
+    font-size: 0.85em;
+    line-height: 1.85;
+}
+.prose-static ol {
+    list-style: decimal;
+}
+.prose-static li + li {
+    margin-top: 0.35em;
+}
+.prose-static blockquote {
+    border-left: 2px solid var(--color-gold-soft);
+    padding: 0.2em 0 0.2em 1em;
+    margin: 0;
+    color: var(--color-ink);
+    font-style: italic;
+    font-family: var(--font-display);
+    font-size: 18px;
+}
+.prose-static hr {
+    border: none;
+    border-top: 1px solid var(--color-line-warm);
+    margin: 2em 0;
+}
+.prose-static code {
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    background: var(--color-paper);
+    padding: 0.1em 0.35em;
+    border-radius: 2px;
+}
+.prose-static table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    /* The default `.prose-static > * + *` rule only covers the gap above
+       the table. Pad below too so the next paragraph doesn't crowd the
+       last row's bottom border. */
+    margin-bottom: 1.4em;
+}
+.prose-static th,
+.prose-static td {
+    text-align: left;
+    padding: 0.6em 0.9em;
+    border-bottom: 1px solid var(--color-line-warm);
+}
+.prose-static th {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    color: var(--color-navy);
+    background: rgba(60, 40, 20, 0.04);
+}
+.prose-static__meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(20, 54, 91, 0.4);
+    margin-top: 3em;
 }
 </content>
 </invoke>

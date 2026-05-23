@@ -5,13 +5,15 @@ export type Density = "editorial" | "comfortable" | "compact";
 export function DensityToggle({
   value,
   onChange,
+  className,
 }: {
   value: Density;
   onChange: (v: Density) => void;
+  className?: string;
 }) {
   return (
     <div
-      className="inline-flex gap-1.5 items-center"
+      className={cn("inline-flex gap-1.5 items-center", className)}
       role="radiogroup"
       aria-label="Grid density"
     >

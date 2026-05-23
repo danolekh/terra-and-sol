@@ -1,13 +1,11 @@
 import {
-  pgTable,
-  varchar,
+  sqliteTable,
   text,
-  serial,
   integer,
   unique,
   index,
-  type AnyPgColumn,
-} from "drizzle-orm/pg-core";
+  type AnySQLiteColumn,
+} from "drizzle-orm/sqlite-core";
 
 // Vocabulary table for attribute values, with optional generalization via a
 // self-FK adjacency list. A "specific" value (attributeName="color",
@@ -18,25 +16,25 @@ import {
 // Joined to productAttributes / variantAttributes by (attributeName,
 // valueText) at query time — no FK from the EAV tables, so existing
 // free-text values keep working unchanged.
-export const attributeValues = pgTable(
+export const attributeValues = sqliteTable(
   "attribute_values",
   {
-    id: serial("id").primaryKey(),
-    attributeName: varchar("attribute_name", { length: 100 }).notNull(),
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    attributeName: text("attribute_name").notNull(),
     valueText: text("value_text").notNull(),
     parentId: integer("parent_id").references(
-      (): AnyPgColumn => attributeValues.id,
+      (): AnySQLiteColumn => attributeValues.id,
       { onDelete: "set null" },
     ),
-    displayLabel: varchar("display_label", { length: 100 }).notNull(),
+    displayLabel: text("display_label").notNull(),
     // Optional visual metadata. Used by the sidebar swatch picker; null for
     // non-visual axes. Family rows usually set it; specific leaves can override.
-    swatchHex: varchar("swatch_hex", { length: 7 }),
+    swatchHex: text("swatch_hex"),
     displayOrder: integer("display_order").default(0),
   },
   (t) => [
-    unique().on(t.attributeName, t.valueText),
-    index().on(t.parentId),
+    unique("attribute_values_name_text_unique").on(t.attributeName, t.valueText),
+    index("attribute_values_parent_idx").on(t.parentId),
   ],
 );
 

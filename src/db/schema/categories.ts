@@ -1,13 +1,13 @@
-import { pgTable, varchar, text, uuid, type AnyPgColumn } from "drizzle-orm/pg-core";
+import { sqliteTable, text, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 
-export const categories = pgTable("categories", {
-  id: uuid("id").primaryKey(),
-  name: varchar("name", { length: 255 }).notNull(),
+export const categories = sqliteTable("categories", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
   slug: text("slug").unique().notNull(),
   // Short editorial blurb shown in the header mega-nav and category landing
   // cards. Nullable so the column can ship before every seeder is updated.
   description: text("description"),
-  parentId: uuid("parent_id").references((): AnyPgColumn => categories.id, {
+  parentId: text("parent_id").references((): AnySQLiteColumn => categories.id, {
     onDelete: "set null",
   }),
 });

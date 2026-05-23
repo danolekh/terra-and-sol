@@ -1,3 +1,4 @@
+import * as React from "react";
 import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
@@ -5,10 +6,25 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 import appCss from "../styles.css?url";
 import { Header } from "#/components/header";
 import { SiteFooter } from "#/components/footer";
+import { CartDrawer } from "#/components/cart/cart-drawer";
+import { SearchDrawer } from "#/components/search/search-drawer";
 import { getHeaderData } from "#/lib/loaders";
+import { getCart } from "#/lib/cart/server";
+import { hydrateCart } from "#/lib/cart/store";
+import { getCurrentUser } from "#/lib/auth/server";
+import { getFavoriteIds } from "#/lib/favorites/server";
+import { hydrateFavorites } from "#/lib/favorites/store";
 
 export const Route = createRootRoute({
-  loader: () => getHeaderData(),
+  loader: async () => {
+    const [header, cart, user, favoriteIds] = await Promise.all([
+      getHeaderData(),
+      getCart(),
+      getCurrentUser(),
+      getFavoriteIds(),
+    ]);
+    return { header, cart, user, favoriteIds };
+  },
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -35,12 +51,23 @@ export const Route = createRootRoute({
 });
 
 function RootLayout() {
-  const headerData = Route.useLoaderData();
+  const { header, cart, user, favoriteIds } = Route.useLoaderData();
+  // Hydrate cart + favourites stores once on first paint. For favourites
+  // we pass the auth flag so the store knows whether it owns the
+  // localStorage fallback or the DB-backed set.
+  const hydrated = React.useRef(false);
+  if (!hydrated.current) {
+    hydrateCart(cart);
+    hydrateFavorites({ signedIn: !!user, ids: favoriteIds });
+    hydrated.current = true;
+  }
   return (
     <>
-      <Header data={headerData} />
+      <Header data={header} user={user} />
       <Outlet />
       <SiteFooter />
+      <CartDrawer />
+      <SearchDrawer />
     </>
   );
 }

@@ -8,7 +8,10 @@ import type { FacetValueDisplay } from "#/lib/filters/types";
  * and shouldn't be muted even if its narrowed count happens to be 0.
  */
 export function isZeroCount(count?: FacetValueDisplay): boolean {
-  return count?.kind === "count" && count.value === 0;
+  if (!count) return false;
+  if (count.kind === "count") return count.value === 0;
+  if (count.kind === "delta") return count.plus === 0;
+  return false;
 }
 
 /**

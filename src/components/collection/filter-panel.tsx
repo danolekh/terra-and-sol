@@ -80,10 +80,9 @@ export function FilterPanel({
 
   const initiallyOpen = React.useMemo(() => {
     const m: Record<string, boolean> = {};
-    for (let i = 0; i < items.length; i++) {
-      const it = items[i];
+    for (const it of items) {
       const k = it.type === "def" ? it.def.attributeName : `group:${it.key}`;
-      m[k] = i < 3;
+      m[k] = true;
     }
     return m;
   }, [items]);
@@ -234,6 +233,7 @@ function DefRenderer({
       <BooleanToggle
         label={def.displayLabel}
         active={active}
+        count={def.count}
         onChange={(v) => onSetBoolean(def.attributeName, v)}
       />
     );
@@ -260,6 +260,7 @@ function BooleanGroup({
             key={def.attributeName}
             label={def.displayLabel}
             active={active}
+            count={def.count}
             onChange={(v) => onSetBoolean(def.attributeName, v)}
           />
         );

@@ -44,31 +44,31 @@ import { refreshFacetIndex } from "#/lib/filters/refresh";
 
 const BOWLS_ATTRIBUTES: CategoryAttrDef[] = [
   // Product-scoped — intrinsic to the design, same across all SKUs
-  { attributeName: "material",         displayLabel: "Material",         dataType: "text",    unit: null, isFilterable: true,  displayOrder: 10, scope: "product" },
+  { attributeName: "material",         displayLabel: "Material",         dataType: "text",    unit: null, isFilterable: true,  displayOrder: 40, scope: "product" },
   // `technique` becomes the specific axis; sidebar uses generalized `techniqueFamily`.
-  { attributeName: "techniqueFamily",  displayLabel: "Technique",        dataType: "text",    unit: null, isFilterable: true,  displayOrder: 15, scope: "product", rendererKey: "pill" },
-  { attributeName: "technique",        displayLabel: "Technique",        dataType: "text",    unit: null, isFilterable: false, displayOrder: 20, scope: "product" },
+  { attributeName: "techniqueFamily",  displayLabel: "Technique",        dataType: "text",    unit: null, isFilterable: true,  displayOrder: 50, scope: "product", rendererKey: "pill" },
+  { attributeName: "technique",        displayLabel: "Technique",        dataType: "text",    unit: null, isFilterable: false, displayOrder: 210, scope: "product" },
   // `origin_region` becomes the specific axis; sidebar uses `originCountry`.
-  { attributeName: "originCountry",    displayLabel: "Origin",           dataType: "text",    unit: null, isFilterable: true,  displayOrder: 25, scope: "product", rendererKey: "pill" },
-  { attributeName: "origin_region",    displayLabel: "Origin",           dataType: "text",    unit: null, isFilterable: false, displayOrder: 30, scope: "product" },
-  { attributeName: "capacity_ml",      displayLabel: "Capacity",         dataType: "numeric", unit: "ml", isFilterable: true,  displayOrder: 40, scope: "product" },
-  { attributeName: "dishwasher_safe",  displayLabel: "Dishwasher Safe",  dataType: "boolean", unit: null, isFilterable: true,  displayOrder: 50, scope: "product", groupKey: "care" },
-  { attributeName: "microwave_safe",   displayLabel: "Microwave Safe",   dataType: "boolean", unit: null, isFilterable: true,  displayOrder: 60, scope: "product", groupKey: "care" },
-  { attributeName: "food_safe",        displayLabel: "Food Safe",        dataType: "boolean", unit: null, isFilterable: false, displayOrder: 70, scope: "product", groupKey: "care" },
-  { attributeName: "handmade",         displayLabel: "Handmade",         dataType: "boolean", unit: null, isFilterable: true,  displayOrder: 80, scope: "product", groupKey: "features" },
+  { attributeName: "originCountry",    displayLabel: "Origin",           dataType: "text",    unit: null, isFilterable: true,  displayOrder: 60, scope: "product", rendererKey: "pill" },
+  { attributeName: "origin_region",    displayLabel: "Origin",           dataType: "text",    unit: null, isFilterable: false, displayOrder: 220, scope: "product" },
+  { attributeName: "capacity_ml",      displayLabel: "Capacity",         dataType: "numeric", unit: "ml", isFilterable: true,  displayOrder: 80, scope: "product" },
+  { attributeName: "dishwasher_safe",  displayLabel: "Dishwasher Safe",  dataType: "boolean", unit: null, isFilterable: true,  displayOrder: 100, scope: "product", groupKey: "care" },
+  { attributeName: "microwave_safe",   displayLabel: "Microwave Safe",   dataType: "boolean", unit: null, isFilterable: true,  displayOrder: 110, scope: "product", groupKey: "care" },
+  { attributeName: "food_safe",        displayLabel: "Food Safe",        dataType: "boolean", unit: null, isFilterable: false, displayOrder: 230, scope: "product", groupKey: "care" },
+  { attributeName: "handmade",         displayLabel: "Handmade",         dataType: "boolean", unit: null, isFilterable: true,  displayOrder: 120, scope: "product", groupKey: "features" },
 
   // Variant-scoped
   // `color` is the specific-color axis. PDP picker uses it; collection
   // sidebar renders the generalized `colorFamily` axis (and surfaces
   // specifics via per-family expand), so this row stays unfilterable.
-  { attributeName: "color",       displayLabel: "Color",    dataType: "text",    unit: null, isFilterable: false, displayOrder: 100, scope: "variant", rendererKey: "swatch" },
-  { attributeName: "colorFamily", displayLabel: "Color",    dataType: "text",    unit: null, isFilterable: true,  displayOrder: 95,  scope: "variant", rendererKey: "swatch-family" },
+  { attributeName: "color",       displayLabel: "Color",    dataType: "text",    unit: null, isFilterable: false, displayOrder: 240, scope: "variant", rendererKey: "swatch" },
+  { attributeName: "colorFamily", displayLabel: "Color",    dataType: "text",    unit: null, isFilterable: true,  displayOrder: 10,  scope: "variant", rendererKey: "swatch-family" },
   // `size` is specific; `sizeFamily` is the generalized family axis.
-  { attributeName: "sizeFamily",  displayLabel: "Size",     dataType: "text",    unit: null, isFilterable: true,  displayOrder: 105, scope: "variant", rendererKey: "pill" },
-  { attributeName: "size",        displayLabel: "Size",     dataType: "text",    unit: null, isFilterable: false, displayOrder: 110, scope: "variant" },
-  { attributeName: "diameter_cm", displayLabel: "Diameter", dataType: "numeric", unit: "cm", isFilterable: true,  displayOrder: 120, scope: "variant" },
-  { attributeName: "height_cm",   displayLabel: "Height",   dataType: "numeric", unit: "cm", isFilterable: true,  displayOrder: 130, scope: "variant" },
-  { attributeName: "weight_g",    displayLabel: "Weight",   dataType: "numeric", unit: "g",  isFilterable: false, displayOrder: 140, scope: "variant" },
+  { attributeName: "sizeFamily",  displayLabel: "Size",     dataType: "text",    unit: null, isFilterable: true,  displayOrder: 20, scope: "variant", rendererKey: "pill" },
+  { attributeName: "size",        displayLabel: "Size",     dataType: "text",    unit: null, isFilterable: false, displayOrder: 250, scope: "variant" },
+  { attributeName: "diameter_cm", displayLabel: "Diameter", dataType: "numeric", unit: "cm", isFilterable: true,  displayOrder: 85, scope: "variant" },
+  { attributeName: "height_cm",   displayLabel: "Height",   dataType: "numeric", unit: "cm", isFilterable: true,  displayOrder: 90, scope: "variant" },
+  { attributeName: "weight_g",    displayLabel: "Weight",   dataType: "numeric", unit: "g",  isFilterable: false, displayOrder: 260, scope: "variant" },
 ];
 
 // ---------------------------------------------------------------------------

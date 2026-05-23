@@ -45,25 +45,25 @@ import { refreshFacetIndex } from "#/lib/filters/refresh";
 
 const VASES_ATTRIBUTES: CategoryAttrDef[] = [
   // Product-scoped — intrinsic to the design, same across all SKUs
-  { attributeName: "material",         displayLabel: "Material",      dataType: "text",    unit: null, isFilterable: true,  displayOrder: 10, scope: "product" },
-  { attributeName: "techniqueFamily",  displayLabel: "Technique",     dataType: "text",    unit: null, isFilterable: true,  displayOrder: 15, scope: "product", rendererKey: "pill" },
-  { attributeName: "technique",        displayLabel: "Technique",     dataType: "text",    unit: null, isFilterable: false, displayOrder: 20, scope: "product" },
-  { attributeName: "originCountry",    displayLabel: "Origin",        dataType: "text",    unit: null, isFilterable: true,  displayOrder: 25, scope: "product", rendererKey: "pill" },
-  { attributeName: "origin_region",    displayLabel: "Origin",        dataType: "text",    unit: null, isFilterable: false, displayOrder: 30, scope: "product" },
-  { attributeName: "form",             displayLabel: "Form",          dataType: "text",    unit: null, isFilterable: true,  displayOrder: 40, scope: "product" },
-  { attributeName: "watertight",       displayLabel: "Water-tight",   dataType: "boolean", unit: null, isFilterable: true,  displayOrder: 50, scope: "product", groupKey: "features" },
-  { attributeName: "handmade",         displayLabel: "Handmade",      dataType: "boolean", unit: null, isFilterable: true,  displayOrder: 60, scope: "product", groupKey: "features" },
-  { attributeName: "one_of_a_kind",    displayLabel: "One of a Kind", dataType: "boolean", unit: null, isFilterable: true,  displayOrder: 70, scope: "product", groupKey: "features" },
+  { attributeName: "material",         displayLabel: "Material",      dataType: "text",    unit: null, isFilterable: true,  displayOrder: 40, scope: "product" },
+  { attributeName: "techniqueFamily",  displayLabel: "Technique",     dataType: "text",    unit: null, isFilterable: true,  displayOrder: 50, scope: "product", rendererKey: "pill" },
+  { attributeName: "technique",        displayLabel: "Technique",     dataType: "text",    unit: null, isFilterable: false, displayOrder: 210, scope: "product" },
+  { attributeName: "originCountry",    displayLabel: "Origin",        dataType: "text",    unit: null, isFilterable: true,  displayOrder: 60, scope: "product", rendererKey: "pill" },
+  { attributeName: "origin_region",    displayLabel: "Origin",        dataType: "text",    unit: null, isFilterable: false, displayOrder: 220, scope: "product" },
+  { attributeName: "form",             displayLabel: "Form",          dataType: "text",    unit: null, isFilterable: true,  displayOrder: 70, scope: "product" },
+  { attributeName: "watertight",       displayLabel: "Water-tight",   dataType: "boolean", unit: null, isFilterable: true,  displayOrder: 120, scope: "product", groupKey: "features" },
+  { attributeName: "handmade",         displayLabel: "Handmade",      dataType: "boolean", unit: null, isFilterable: true,  displayOrder: 130, scope: "product", groupKey: "features" },
+  { attributeName: "one_of_a_kind",    displayLabel: "One of a Kind", dataType: "boolean", unit: null, isFilterable: true,  displayOrder: 140, scope: "product", groupKey: "features" },
 
   // Variant-scoped — vary across SKUs of one product
-  { attributeName: "color",       displayLabel: "Color / Finish", dataType: "text",    unit: null, isFilterable: false, displayOrder: 100, scope: "variant", rendererKey: "swatch" },
-  { attributeName: "colorFamily", displayLabel: "Color",          dataType: "text",    unit: null, isFilterable: true,  displayOrder: 95,  scope: "variant", rendererKey: "swatch-family" },
-  { attributeName: "sizeFamily",  displayLabel: "Size",           dataType: "text",    unit: null, isFilterable: true,  displayOrder: 105, scope: "variant", rendererKey: "pill" },
-  { attributeName: "size",      displayLabel: "Size",           dataType: "text",    unit: null, isFilterable: false, displayOrder: 110, scope: "variant" },
-  { attributeName: "finish",    displayLabel: "Finish",         dataType: "text",    unit: null, isFilterable: true,  displayOrder: 115, scope: "variant" },
-  { attributeName: "height_cm", displayLabel: "Height",         dataType: "numeric", unit: "cm", isFilterable: true,  displayOrder: 120, scope: "variant" },
-  { attributeName: "width_cm",  displayLabel: "Width",          dataType: "numeric", unit: "cm", isFilterable: true,  displayOrder: 130, scope: "variant" },
-  { attributeName: "weight_g",  displayLabel: "Weight",         dataType: "numeric", unit: "g",  isFilterable: false, displayOrder: 140, scope: "variant" },
+  { attributeName: "color",       displayLabel: "Color / Finish", dataType: "text",    unit: null, isFilterable: false, displayOrder: 240, scope: "variant", rendererKey: "swatch" },
+  { attributeName: "colorFamily", displayLabel: "Color",          dataType: "text",    unit: null, isFilterable: true,  displayOrder: 10,  scope: "variant", rendererKey: "swatch-family" },
+  { attributeName: "sizeFamily",  displayLabel: "Size",           dataType: "text",    unit: null, isFilterable: true,  displayOrder: 20, scope: "variant", rendererKey: "pill" },
+  { attributeName: "size",      displayLabel: "Size",           dataType: "text",    unit: null, isFilterable: false, displayOrder: 250, scope: "variant" },
+  { attributeName: "finish",    displayLabel: "Finish",         dataType: "text",    unit: null, isFilterable: true,  displayOrder: 75, scope: "variant" },
+  { attributeName: "height_cm", displayLabel: "Height",         dataType: "numeric", unit: "cm", isFilterable: true,  displayOrder: 80, scope: "variant" },
+  { attributeName: "width_cm",  displayLabel: "Width",          dataType: "numeric", unit: "cm", isFilterable: true,  displayOrder: 90, scope: "variant" },
+  { attributeName: "weight_g",  displayLabel: "Weight",         dataType: "numeric", unit: "g",  isFilterable: false, displayOrder: 260, scope: "variant" },
 ];
 
 // ---------------------------------------------------------------------------

@@ -9,25 +9,69 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as SustainabilityRouteImport } from './routes/sustainability'
+import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as ShippingReturnsRouteImport } from './routes/shipping-returns'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as OurStoryRouteImport } from './routes/our-story'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as AccountRouteImport } from './routes/account'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as JournalIndexRouteImport } from './routes/journal/index'
 import { Route as CollectionIndexRouteImport } from './routes/collection/index'
+import { Route as CheckoutIndexRouteImport } from './routes/checkout/index'
 import { Route as ArtisansIndexRouteImport } from './routes/artisans/index'
-import { Route as JournalSlugRouteImport } from './routes/journal/$slug'
 import { Route as DevPickersRouteImport } from './routes/dev/pickers'
 import { Route as CollectionAllRouteImport } from './routes/collection/all'
 import { Route as CollectionSlugRouteImport } from './routes/collection/$slug'
 import { Route as ArtisansSlugRouteImport } from './routes/artisans/$slug'
 import { Route as ProductSlugIndexRouteImport } from './routes/product/$slug/index'
+import { Route as ProductSlugSkuRouteImport } from './routes/product/$slug/$sku'
+import { Route as CheckoutConfirmationOrderIdRouteImport } from './routes/checkout/confirmation.$orderId'
 
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SustainabilityRoute = SustainabilityRouteImport.update({
+  id: '/sustainability',
+  path: '/sustainability',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShippingReturnsRoute = ShippingReturnsRouteImport.update({
+  id: '/shipping-returns',
+  path: '/shipping-returns',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OurStoryRoute = OurStoryRouteImport.update({
+  id: '/our-story',
+  path: '/our-story',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const JournalIndexRoute = JournalIndexRouteImport.update({
-  id: '/journal/',
-  path: '/journal/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CollectionIndexRoute = CollectionIndexRouteImport.update({
@@ -35,14 +79,14 @@ const CollectionIndexRoute = CollectionIndexRouteImport.update({
   path: '/collection/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CheckoutIndexRoute = CheckoutIndexRouteImport.update({
+  id: '/checkout/',
+  path: '/checkout/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ArtisansIndexRoute = ArtisansIndexRouteImport.update({
   id: '/artisans/',
   path: '/artisans/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const JournalSlugRoute = JournalSlugRouteImport.update({
-  id: '/journal/$slug',
-  path: '/journal/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevPickersRoute = DevPickersRouteImport.update({
@@ -70,110 +114,233 @@ const ProductSlugIndexRoute = ProductSlugIndexRouteImport.update({
   path: '/product/$slug/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProductSlugSkuRoute = ProductSlugSkuRouteImport.update({
+  id: '/product/$slug/$sku',
+  path: '/product/$slug/$sku',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutConfirmationOrderIdRoute =
+  CheckoutConfirmationOrderIdRouteImport.update({
+    id: '/checkout/confirmation/$orderId',
+    path: '/checkout/confirmation/$orderId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/faq': typeof FaqRoute
+  '/our-story': typeof OurStoryRoute
+  '/privacy': typeof PrivacyRoute
+  '/shipping-returns': typeof ShippingReturnsRoute
+  '/sign-in': typeof SignInRoute
+  '/sustainability': typeof SustainabilityRoute
+  '/terms': typeof TermsRoute
   '/artisans/$slug': typeof ArtisansSlugRoute
   '/collection/$slug': typeof CollectionSlugRoute
   '/collection/all': typeof CollectionAllRoute
   '/dev/pickers': typeof DevPickersRoute
-  '/journal/$slug': typeof JournalSlugRoute
   '/artisans/': typeof ArtisansIndexRoute
+  '/checkout/': typeof CheckoutIndexRoute
   '/collection/': typeof CollectionIndexRoute
-  '/journal/': typeof JournalIndexRoute
+  '/checkout/confirmation/$orderId': typeof CheckoutConfirmationOrderIdRoute
+  '/product/$slug/$sku': typeof ProductSlugSkuRoute
   '/product/$slug/': typeof ProductSlugIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/faq': typeof FaqRoute
+  '/our-story': typeof OurStoryRoute
+  '/privacy': typeof PrivacyRoute
+  '/shipping-returns': typeof ShippingReturnsRoute
+  '/sign-in': typeof SignInRoute
+  '/sustainability': typeof SustainabilityRoute
+  '/terms': typeof TermsRoute
   '/artisans/$slug': typeof ArtisansSlugRoute
   '/collection/$slug': typeof CollectionSlugRoute
   '/collection/all': typeof CollectionAllRoute
   '/dev/pickers': typeof DevPickersRoute
-  '/journal/$slug': typeof JournalSlugRoute
   '/artisans': typeof ArtisansIndexRoute
+  '/checkout': typeof CheckoutIndexRoute
   '/collection': typeof CollectionIndexRoute
-  '/journal': typeof JournalIndexRoute
+  '/checkout/confirmation/$orderId': typeof CheckoutConfirmationOrderIdRoute
+  '/product/$slug/$sku': typeof ProductSlugSkuRoute
   '/product/$slug': typeof ProductSlugIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/faq': typeof FaqRoute
+  '/our-story': typeof OurStoryRoute
+  '/privacy': typeof PrivacyRoute
+  '/shipping-returns': typeof ShippingReturnsRoute
+  '/sign-in': typeof SignInRoute
+  '/sustainability': typeof SustainabilityRoute
+  '/terms': typeof TermsRoute
   '/artisans/$slug': typeof ArtisansSlugRoute
   '/collection/$slug': typeof CollectionSlugRoute
   '/collection/all': typeof CollectionAllRoute
   '/dev/pickers': typeof DevPickersRoute
-  '/journal/$slug': typeof JournalSlugRoute
   '/artisans/': typeof ArtisansIndexRoute
+  '/checkout/': typeof CheckoutIndexRoute
   '/collection/': typeof CollectionIndexRoute
-  '/journal/': typeof JournalIndexRoute
+  '/checkout/confirmation/$orderId': typeof CheckoutConfirmationOrderIdRoute
+  '/product/$slug/$sku': typeof ProductSlugSkuRoute
   '/product/$slug/': typeof ProductSlugIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/account'
+    | '/faq'
+    | '/our-story'
+    | '/privacy'
+    | '/shipping-returns'
+    | '/sign-in'
+    | '/sustainability'
+    | '/terms'
     | '/artisans/$slug'
     | '/collection/$slug'
     | '/collection/all'
     | '/dev/pickers'
-    | '/journal/$slug'
     | '/artisans/'
+    | '/checkout/'
     | '/collection/'
-    | '/journal/'
+    | '/checkout/confirmation/$orderId'
+    | '/product/$slug/$sku'
     | '/product/$slug/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account'
+    | '/faq'
+    | '/our-story'
+    | '/privacy'
+    | '/shipping-returns'
+    | '/sign-in'
+    | '/sustainability'
+    | '/terms'
     | '/artisans/$slug'
     | '/collection/$slug'
     | '/collection/all'
     | '/dev/pickers'
-    | '/journal/$slug'
     | '/artisans'
+    | '/checkout'
     | '/collection'
-    | '/journal'
+    | '/checkout/confirmation/$orderId'
+    | '/product/$slug/$sku'
     | '/product/$slug'
   id:
     | '__root__'
     | '/'
+    | '/account'
+    | '/faq'
+    | '/our-story'
+    | '/privacy'
+    | '/shipping-returns'
+    | '/sign-in'
+    | '/sustainability'
+    | '/terms'
     | '/artisans/$slug'
     | '/collection/$slug'
     | '/collection/all'
     | '/dev/pickers'
-    | '/journal/$slug'
     | '/artisans/'
+    | '/checkout/'
     | '/collection/'
-    | '/journal/'
+    | '/checkout/confirmation/$orderId'
+    | '/product/$slug/$sku'
     | '/product/$slug/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
+  FaqRoute: typeof FaqRoute
+  OurStoryRoute: typeof OurStoryRoute
+  PrivacyRoute: typeof PrivacyRoute
+  ShippingReturnsRoute: typeof ShippingReturnsRoute
+  SignInRoute: typeof SignInRoute
+  SustainabilityRoute: typeof SustainabilityRoute
+  TermsRoute: typeof TermsRoute
   ArtisansSlugRoute: typeof ArtisansSlugRoute
   CollectionSlugRoute: typeof CollectionSlugRoute
   CollectionAllRoute: typeof CollectionAllRoute
   DevPickersRoute: typeof DevPickersRoute
-  JournalSlugRoute: typeof JournalSlugRoute
   ArtisansIndexRoute: typeof ArtisansIndexRoute
+  CheckoutIndexRoute: typeof CheckoutIndexRoute
   CollectionIndexRoute: typeof CollectionIndexRoute
-  JournalIndexRoute: typeof JournalIndexRoute
+  CheckoutConfirmationOrderIdRoute: typeof CheckoutConfirmationOrderIdRoute
+  ProductSlugSkuRoute: typeof ProductSlugSkuRoute
   ProductSlugIndexRoute: typeof ProductSlugIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sustainability': {
+      id: '/sustainability'
+      path: '/sustainability'
+      fullPath: '/sustainability'
+      preLoaderRoute: typeof SustainabilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shipping-returns': {
+      id: '/shipping-returns'
+      path: '/shipping-returns'
+      fullPath: '/shipping-returns'
+      preLoaderRoute: typeof ShippingReturnsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/our-story': {
+      id: '/our-story'
+      path: '/our-story'
+      fullPath: '/our-story'
+      preLoaderRoute: typeof OurStoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/journal/': {
-      id: '/journal/'
-      path: '/journal'
-      fullPath: '/journal/'
-      preLoaderRoute: typeof JournalIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/collection/': {
@@ -183,18 +350,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CollectionIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/checkout/': {
+      id: '/checkout/'
+      path: '/checkout'
+      fullPath: '/checkout/'
+      preLoaderRoute: typeof CheckoutIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/artisans/': {
       id: '/artisans/'
       path: '/artisans'
       fullPath: '/artisans/'
       preLoaderRoute: typeof ArtisansIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/journal/$slug': {
-      id: '/journal/$slug'
-      path: '/journal/$slug'
-      fullPath: '/journal/$slug'
-      preLoaderRoute: typeof JournalSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/pickers': {
@@ -232,19 +399,42 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductSlugIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/product/$slug/$sku': {
+      id: '/product/$slug/$sku'
+      path: '/product/$slug/$sku'
+      fullPath: '/product/$slug/$sku'
+      preLoaderRoute: typeof ProductSlugSkuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout/confirmation/$orderId': {
+      id: '/checkout/confirmation/$orderId'
+      path: '/checkout/confirmation/$orderId'
+      fullPath: '/checkout/confirmation/$orderId'
+      preLoaderRoute: typeof CheckoutConfirmationOrderIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
+  FaqRoute: FaqRoute,
+  OurStoryRoute: OurStoryRoute,
+  PrivacyRoute: PrivacyRoute,
+  ShippingReturnsRoute: ShippingReturnsRoute,
+  SignInRoute: SignInRoute,
+  SustainabilityRoute: SustainabilityRoute,
+  TermsRoute: TermsRoute,
   ArtisansSlugRoute: ArtisansSlugRoute,
   CollectionSlugRoute: CollectionSlugRoute,
   CollectionAllRoute: CollectionAllRoute,
   DevPickersRoute: DevPickersRoute,
-  JournalSlugRoute: JournalSlugRoute,
   ArtisansIndexRoute: ArtisansIndexRoute,
+  CheckoutIndexRoute: CheckoutIndexRoute,
   CollectionIndexRoute: CollectionIndexRoute,
-  JournalIndexRoute: JournalIndexRoute,
+  CheckoutConfirmationOrderIdRoute: CheckoutConfirmationOrderIdRoute,
+  ProductSlugSkuRoute: ProductSlugSkuRoute,
   ProductSlugIndexRoute: ProductSlugIndexRoute,
 }
 export const routeTree = rootRouteImport

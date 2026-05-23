@@ -100,6 +100,8 @@ export type BooleanFilterDef = {
   scope: "product" | "variant";
   displayOrder: number;
   groupKey: GroupKey;
+  /** Count of products with this boolean = true under the current filter set. */
+  count?: FacetValueDisplay;
 };
 
 export type FilterDef = TextFilterDef | RangeFilterDef | BooleanFilterDef;

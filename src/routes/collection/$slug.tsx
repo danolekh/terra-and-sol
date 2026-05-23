@@ -1,8 +1,12 @@
 import * as React from "react";
-import { createFileRoute, getRouteApi, notFound } from "@tanstack/react-router";
+import {
+  createFileRoute,
+  getRouteApi,
+  notFound,
+  useRouterState,
+} from "@tanstack/react-router";
 import { CollectionListing } from "#/components/collection/collection-listing";
 import { getCollectionPageData } from "#/lib/loaders";
-import { getFiltersOpenCookie } from "#/lib/filters-cookie";
 import {
   collectionPageSearchSchema,
   type CollectionPageSearch,
@@ -14,6 +18,11 @@ import {
   serializeFilters,
   type FilterChange,
 } from "#/lib/filters/url";
+import {
+  readNavigationOrigin,
+  updateOriginScrollY,
+  writeNavigationOrigin,
+} from "#/lib/navigation-origin";
 
 const CARD_SIZES_ATTR =
   "(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 320px";
@@ -25,14 +34,19 @@ export const Route = createFileRoute("/collection/$slug")({
   validateSearch: collectionPageSearchSchema,
   loaderDeps: ({ search }) => ({ search }),
   loader: async ({ params, deps: { search } }) => {
-    const [category, filtersOpenInitial] = await Promise.all([
-      getCollectionPageData({
-        data: { slug: params.slug, search: stripSort(search) },
-      }),
-      getFiltersOpenCookie(),
-    ]);
+    // Cookie-driven sidebar state (filters open/closed) is read
+    // client-side on mount inside CollectionListing — keeping it out of
+    // the loader leaves the response cookie-independent so Cloudflare can
+    // edge-cache it.
+    const category = await getCollectionPageData({
+      data: {
+        slug: params.slug,
+        search: filterSearch(search),
+        sort: search.sort,
+      },
+    });
     if (!category) throw notFound();
-    return { ...category, filtersOpenInitial };
+    return category;
   },
   head: ({ loaderData }) => {
     const first = loaderData?.products[0]?.card;
@@ -51,14 +65,20 @@ export const Route = createFileRoute("/collection/$slug")({
   },
 });
 
-function stripSort(
+function filterSearch(
   search: CollectionPageSearch,
 ): Record<string, string | string[] | undefined> {
   const out: Record<string, string | string[] | undefined> = {};
   for (const [key, value] of Object.entries(search)) {
     if (key === "sort") continue;
     if (value === undefined) continue;
-    out[key] = value as string | string[];
+    // TanStack Router auto-coerces `?k=true` to boolean. Normalize back to
+    // the string form so downstream parsers stay simple.
+    if (typeof value === "boolean") {
+      out[key] = value ? "true" : "false";
+    } else {
+      out[key] = value as string | string[];
+    }
   }
   return out;
 }
@@ -68,7 +88,7 @@ function RouteComponent() {
   const params = Route.useParams();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  const headerData = rootApi.useLoaderData();
+  const { header: headerData } = rootApi.useLoaderData();
 
   const filters = React.useMemo(
     () => parseFiltersFromSearch(search, [...category.defs]),
@@ -105,6 +125,42 @@ function RouteComponent() {
     [headerData.categories],
   );
 
+  const currentUrl = useRouterState({
+    select: (s) => s.location.pathname + s.location.searchStr,
+  });
+
+  React.useLayoutEffect(() => {
+    const prev = readNavigationOrigin();
+    const matches = prev?.url === currentUrl;
+    writeNavigationOrigin({
+      kind: "collection",
+      slug: params.slug,
+      name: category.name,
+      search: search as Record<string, string | string[] | boolean>,
+      url: currentUrl,
+      scrollY: matches ? prev!.scrollY : 0,
+    });
+    if (matches && prev!.scrollY > 0) {
+      window.scrollTo({ top: prev!.scrollY, behavior: "auto" });
+    }
+  }, [currentUrl, params.slug, category.name, search]);
+
+  React.useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        updateOriginScrollY(window.scrollY);
+        raf = 0;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
     <CollectionListing
       activeSlug={params.slug}
@@ -129,7 +185,6 @@ function RouteComponent() {
         updateSearch({ kind: "clear", attributeName: attr })
       }
       onClearAll={() => updateSearch({ kind: "clear-all" })}
-      initialFiltersOpen={category.filtersOpenInitial}
     />
   );
 }

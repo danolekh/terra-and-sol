@@ -16,7 +16,7 @@ import type {
   TextFilterDef,
 } from "./types";
 
-type Db = ReturnType<typeof createDb>["db"];
+type Db = ReturnType<typeof createDb>;
 
 type CategoryAttr = {
   attributeName: string;
@@ -183,7 +183,7 @@ export async function buildFilterDefs(
   for (const def of attrRows) {
     if (def.dataType !== "text") continue;
     if (def.scope === "product") {
-      const rows = (await db.execute(sql`
+      const rows = await db.all<{ value_text: string }>(sql`
         SELECT DISTINCT ${productAttributes.valueText} AS value_text
         FROM ${productAttributes}
         INNER JOIN ${products}
@@ -191,13 +191,13 @@ export async function buildFilterDefs(
         WHERE ${productAttributes.attributeName} = ${def.attributeName}
           AND ${productAttributes.valueText} IS NOT NULL
           AND ${productScope}
-      `)) as unknown as { rows: Array<{ value_text: string }> };
+      `);
       productScopedTextValues.set(
         def.attributeName,
-        new Set(rows.rows.map((r) => r.value_text)),
+        new Set(rows.map((r) => r.value_text)),
       );
     } else {
-      const rows = (await db.execute(sql`
+      const rows = await db.all<{ value_text: string }>(sql`
         SELECT DISTINCT ${variantAttributes.valueText} AS value_text
         FROM ${variantAttributes}
         INNER JOIN ${variants}
@@ -207,10 +207,10 @@ export async function buildFilterDefs(
         WHERE ${variantAttributes.attributeName} = ${def.attributeName}
           AND ${variantAttributes.valueText} IS NOT NULL
           AND ${productScope}
-      `)) as unknown as { rows: Array<{ value_text: string }> };
+      `);
       variantScopedTextValues.set(
         def.attributeName,
-        new Set(rows.rows.map((r) => r.value_text)),
+        new Set(rows.map((r) => r.value_text)),
       );
     }
   }
@@ -237,7 +237,7 @@ export async function buildFilterDefs(
     for (const childAttrName of childAttrs) {
       const rows =
         def.scope === "product"
-          ? ((await db.execute(sql`
+          ? await db.all<{ value_text: string }>(sql`
               SELECT DISTINCT ${productAttributes.valueText} AS value_text
               FROM ${productAttributes}
               INNER JOIN ${products}
@@ -245,8 +245,8 @@ export async function buildFilterDefs(
               WHERE ${productAttributes.attributeName} = ${childAttrName}
                 AND ${productAttributes.valueText} IS NOT NULL
                 AND ${productScope}
-            `)) as unknown as { rows: Array<{ value_text: string }> })
-          : ((await db.execute(sql`
+            `)
+          : await db.all<{ value_text: string }>(sql`
               SELECT DISTINCT ${variantAttributes.valueText} AS value_text
               FROM ${variantAttributes}
               INNER JOIN ${variants}
@@ -256,8 +256,8 @@ export async function buildFilterDefs(
               WHERE ${variantAttributes.attributeName} = ${childAttrName}
                 AND ${variantAttributes.valueText} IS NOT NULL
                 AND ${productScope}
-            `)) as unknown as { rows: Array<{ value_text: string }> });
-      const present = new Set(rows.rows.map((r) => r.value_text));
+            `);
+      const present = new Set(rows.map((r) => r.value_text));
       for (const valueText of present) {
         const childRow = (valueRowsByAttr.get(childAttrName) ?? []).find(
           (r) => r.valueText === valueText,
@@ -367,19 +367,19 @@ export async function buildFilterDefs(
     } else if (dt === "numeric") {
       const result =
         scope === "product"
-          ? ((await db.execute(sql`
-              SELECT MIN(${productAttributes.valueNumeric})::float AS min,
-                     MAX(${productAttributes.valueNumeric})::float AS max
+          ? await db.all<{ min: number | null; max: number | null }>(sql`
+              SELECT MIN(${productAttributes.valueNumeric}) AS min,
+                     MAX(${productAttributes.valueNumeric}) AS max
               FROM ${productAttributes}
               INNER JOIN ${products}
                 ON ${products.id} = ${productAttributes.productId}
               WHERE ${productAttributes.attributeName} = ${def.attributeName}
                 AND ${productAttributes.valueNumeric} IS NOT NULL
                 AND ${productScope}
-            `)) as unknown as { rows: Array<{ min: number | null; max: number | null }> })
-          : ((await db.execute(sql`
-              SELECT MIN(${variantAttributes.valueNumeric})::float AS min,
-                     MAX(${variantAttributes.valueNumeric})::float AS max
+            `)
+          : await db.all<{ min: number | null; max: number | null }>(sql`
+              SELECT MIN(${variantAttributes.valueNumeric}) AS min,
+                     MAX(${variantAttributes.valueNumeric}) AS max
               FROM ${variantAttributes}
               INNER JOIN ${variants}
                 ON ${variants.id} = ${variantAttributes.variantId}
@@ -388,8 +388,8 @@ export async function buildFilterDefs(
               WHERE ${variantAttributes.attributeName} = ${def.attributeName}
                 AND ${variantAttributes.valueNumeric} IS NOT NULL
                 AND ${productScope}
-            `)) as unknown as { rows: Array<{ min: number | null; max: number | null }> });
-      const row = result.rows[0];
+            `);
+      const row = result[0];
       if (!row || row.min === null || row.max === null) continue;
       defs.push({
         kind: "range",
@@ -407,17 +407,17 @@ export async function buildFilterDefs(
       // Skip booleans that have no `true` rows at all in this category.
       const result =
         scope === "product"
-          ? ((await db.execute(sql`
+          ? await db.all<{ exists_marker: number }>(sql`
               SELECT 1 AS exists_marker
               FROM ${productAttributes}
               INNER JOIN ${products}
                 ON ${products.id} = ${productAttributes.productId}
               WHERE ${productAttributes.attributeName} = ${def.attributeName}
-                AND ${productAttributes.valueBoolean} = TRUE
+                AND ${productAttributes.valueBoolean} = 1
                 AND ${productScope}
               LIMIT 1
-            `)) as unknown as { rows: Array<{ exists_marker: number }> })
-          : ((await db.execute(sql`
+            `)
+          : await db.all<{ exists_marker: number }>(sql`
               SELECT 1 AS exists_marker
               FROM ${variantAttributes}
               INNER JOIN ${variants}
@@ -425,11 +425,11 @@ export async function buildFilterDefs(
               INNER JOIN ${products}
                 ON ${products.id} = ${variants.productId}
               WHERE ${variantAttributes.attributeName} = ${def.attributeName}
-                AND ${variantAttributes.valueBoolean} = TRUE
+                AND ${variantAttributes.valueBoolean} = 1
                 AND ${productScope}
               LIMIT 1
-            `)) as unknown as { rows: Array<{ exists_marker: number }> });
-      if (result.rows.length === 0) continue;
+            `);
+      if (result.length === 0) continue;
       defs.push({
         kind: "boolean",
         attributeName: def.attributeName,
@@ -443,15 +443,15 @@ export async function buildFilterDefs(
   }
 
   // Synthetic price def — always present.
-  const priceRow = (await db.execute(sql`
-    SELECT MIN(${variants.price})::float AS min,
-           MAX(${variants.price})::float AS max
+  const priceRows = await db.all<{ min: number | null; max: number | null }>(sql`
+    SELECT MIN(${variants.price}) AS min,
+           MAX(${variants.price}) AS max
     FROM ${variants}
     INNER JOIN ${products}
       ON ${products.id} = ${variants.productId}
     WHERE ${productScope}
-  `)) as unknown as { rows: Array<{ min: number | null; max: number | null }> };
-  const priceRange = priceRow.rows[0];
+  `);
+  const priceRange = priceRows[0];
   if (priceRange && priceRange.min !== null && priceRange.max !== null) {
     defs.push({
       kind: "range",
@@ -459,7 +459,8 @@ export async function buildFilterDefs(
       displayLabel: "Price",
       rendererKey: "slider",
       scope: "variant",
-      displayOrder: 999,
+      // Slots right after Color (10) and Size (20) in the sidebar order.
+      displayOrder: 30,
       groupKey: null,
       min: Math.floor(Number(priceRange.min)),
       max: Math.ceil(Number(priceRange.max)),
@@ -483,18 +484,19 @@ export async function buildFilterDefs(
 export async function resolveFilters(
   db: Db,
   defs: FilterDef[],
-  search: Record<string, string | string[] | undefined>,
+  search: Record<string, string | string[] | boolean | undefined>,
 ): Promise<ResolvedFilter[]> {
-  const readStrings = (v: string | string[] | undefined): string[] => {
+  type SV = string | string[] | boolean | undefined;
+  const readStrings = (v: SV): string[] => {
     if (v === undefined) return [];
+    if (typeof v === "boolean") return [v ? "true" : "false"];
     if (Array.isArray(v)) return v.flatMap(readStrings);
-    return v
-      .split(",")
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
+    const t = v.trim();
+    return t.length > 0 ? [t] : [];
   };
-  const readNumber = (v: string | string[] | undefined): number | null => {
+  const readNumber = (v: SV): number | null => {
     if (v === undefined) return null;
+    if (typeof v === "boolean") return v ? 1 : 0;
     if (Array.isArray(v)) return readNumber(v[0]);
     const n = Number(v);
     return Number.isFinite(n) ? n : null;
@@ -513,10 +515,20 @@ export async function resolveFilters(
       const specificValues = def.specificAttribute
         ? readStrings(search[def.specificAttribute])
         : [];
-      if (specificValues.length > 0 && def.specificAttribute) {
-        specificDirectly.set(def.specificAttribute, specificValues);
+      // Both URL forms can coexist (e.g. "family minus one specific" UX
+      // produces ?colorFamily=blue&color=Some+Color). Family values get
+      // expanded via attribute_values; specifics go straight to the EAV.
+      if (def.specificAttribute) {
+        if (familyValues.length > 0) {
+          familyExpansions.set(def.attributeName, familyValues);
+        }
+        if (specificValues.length > 0) {
+          specificDirectly.set(def.specificAttribute, specificValues);
+        }
       } else if (familyValues.length > 0) {
-        familyExpansions.set(def.attributeName, familyValues);
+        // Plain text axis: values map straight to the EAV table — no
+        // attribute_values parent_id expansion needed.
+        specificDirectly.set(def.attributeName, familyValues);
       }
     } else if (def.kind === "range") {
       const min = readNumber(search[`${def.attributeName}Min`]);
@@ -541,8 +553,11 @@ export async function resolveFilters(
       }
     } else if (def.kind === "boolean") {
       const v = search[def.attributeName];
-      const str = Array.isArray(v) ? v[0] : v;
-      if (str !== "true") continue;
+      const truthy =
+        v === true ||
+        v === "true" ||
+        (Array.isArray(v) && (v[0] === "true" || (v[0] as unknown) === true));
+      if (!truthy) continue;
       if (def.scope === "product") {
         resolved.push({
           kind: "boolean-product",
@@ -558,6 +573,27 @@ export async function resolveFilters(
       }
     }
   }
+
+  // Per-specific-attribute accumulator. Family expansions and direct
+  // specifics target the same EAV attribute_name; we union them into a
+  // single IN-list per attribute so the SQL is one EXISTS per axis.
+  const valuesByAttr = new Map<
+    string,
+    { scope: "product" | "variant"; values: Set<string> }
+  >();
+
+  const recordValues = (
+    attrName: string,
+    scope: "product" | "variant",
+    values: Iterable<string>,
+  ) => {
+    let bucket = valuesByAttr.get(attrName);
+    if (!bucket) {
+      bucket = { scope, values: new Set<string>() };
+      valuesByAttr.set(attrName, bucket);
+    }
+    for (const v of values) bucket.values.add(v);
+  };
 
   // Expand family selections to specific values via attribute_values.
   for (const [familyAttrName, familyValues] of familyExpansions.entries()) {
@@ -584,16 +620,12 @@ export async function resolveFilters(
       )) as Array<{ valueText: string }>;
     const expandedValues = childRows.map((r) => r.valueText);
     if (expandedValues.length === 0) continue;
-    resolved.push({
-      kind: "text-variant",
-      attributeName: specificAttr,
-      values: expandedValues,
-    });
+    const scope = def?.scope === "product" ? "product" : "variant";
+    recordValues(specificAttr, scope, expandedValues);
   }
 
   // Specific text selections — by scope.
   for (const [attrName, values] of specificDirectly.entries()) {
-    // Find the def to know the scope. specific attrs are mapped from text defs.
     const def = defs.find((d) => {
       if (d.kind !== "text") return false;
       return (
@@ -601,10 +633,14 @@ export async function resolveFilters(
       );
     }) as TextFilterDef | undefined;
     const scope = def?.scope === "product" ? "product" : "variant";
+    recordValues(attrName, scope, values);
+  }
+
+  for (const [attrName, { scope, values }] of valuesByAttr.entries()) {
     resolved.push({
       kind: scope === "product" ? "text-product" : "text-variant",
       attributeName: attrName,
-      values,
+      values: [...values],
     });
   }
 

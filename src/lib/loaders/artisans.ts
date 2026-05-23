@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import * as z from "zod";
 import type { AssetVariant } from "#/db/schema";
-import { withDb } from "#/db/with-db";
-import { defaultSrc, imageSrcSet } from "#/lib/media.server";
+import { withDb } from "#/db/with-db.server";
+import { defaultSrc, imageSrcSet } from "#/lib/media";
 import { attrsToRecord, pickImage, type ImageRole } from "#/lib/variant-match";
 import {
   flattenImage,
@@ -11,6 +11,7 @@ import {
   type CardImage,
   type ProductImage,
 } from "./images";
+import { loadRatingsByProductId } from "./products";
 
 const DEFAULT_PREFERRED_WIDTH = 720;
 
@@ -167,6 +168,10 @@ export const getArtisanData = createServerFn({ method: "GET" })
             );
             const qa = [...artisan.qa].sort((a, b) => a.position - b.position);
 
+            const ratings = await loadRatingsByProductId(
+                db,
+                artisan.products.map((p) => p.id),
+            );
             const products = artisan.products.map((p) => {
                 const pImages = p.images.map(
                     flattenImage as (i: (typeof p.images)[number]) => ProductImage,
@@ -183,7 +188,9 @@ export const getArtisanData = createServerFn({ method: "GET" })
                     name: p.name,
                     slug: p.slug,
                     frontVariant: p.frontVariant,
+                    variantId: p.frontVariant.id,
                     card,
+                    rating: ratings.get(p.id) ?? null,
                 };
             });
 

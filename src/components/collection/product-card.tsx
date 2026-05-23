@@ -3,9 +3,12 @@ import { Link } from "@tanstack/react-router";
 import { Heart, ShoppingBag } from "lucide-react";
 import { cn } from "#/lib/utils";
 import { preloadImage } from "#/lib/preload";
-import { addToCart } from "#/lib/cart-stub";
-import { toggleWish, useIsWished } from "#/lib/wishlist-stub";
+import { addToCart } from "#/lib/cart/store";
+import { openCartDrawer } from "#/components/cart/cart-drawer-controller";
+import { toggleWish, useIsWished } from "#/lib/favorites/store";
 import { formatPrice } from "#/lib/format";
+import { Stars } from "#/components/ui/stars";
+import { variantSkuPath } from "#/lib/variant-match";
 
 const CARD_SIZES = "(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 320px";
 const LARGE_SIZES = "(max-width: 768px) 100vw, 720px";
@@ -17,6 +20,18 @@ export interface ProductCardData {
   slug: string;
   name: string;
   price: string;
+  /**
+   * Variant the quick-add button targets. The collection loader sets this
+   * to the filter-matched variant when filters are active, otherwise to
+   * the cheapest (front) variant.
+   */
+  variantId: string;
+  /**
+   * SKU the card's product Link routes to (per-SKU PDP URL).
+   * Card construction sites pass the front variant's SKU. Mirrors
+   * `variantId` in spirit but for path-routing instead of cart-add.
+   */
+  sku: string;
   origin?: string;
   artisan?: string;
   image?: string;
@@ -34,6 +49,7 @@ export interface ProductCardData {
    * pre-selected when the user clicks through.
    */
   matchedAttributes?: Record<string, string>;
+  rating?: { avg: number; count: number } | null;
 }
 
 export function ProductCard({
@@ -63,7 +79,8 @@ export function ProductCard({
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart(product.id, 1);
+    void addToCart(product.variantId, 1);
+    openCartDrawer();
   };
 
   const cardAspect = large ? "aspect-[16/9]" : "aspect-[4/5]";
@@ -72,15 +89,13 @@ export function ProductCard({
     <article
       className={cn(
         "group card-hover relative overflow-hidden bg-paper",
-        large && "row-span-2",
         className,
       )}
       onPointerEnter={handleHover}
     >
       <Link
-        to="/product/$slug"
-        params={{ slug: product.slug }}
-        search={product.matchedAttributes ?? {}}
+        to="/product/$slug/$sku"
+        params={{ slug: product.slug, sku: variantSkuPath(product.sku) }}
         preload="intent"
         className="block"
       >
@@ -149,9 +164,8 @@ export function ProductCard({
         )}
       >
         <Link
-          to="/product/$slug"
-          params={{ slug: product.slug }}
-          search={product.matchedAttributes ?? {}}
+          to="/product/$slug/$sku"
+          params={{ slug: product.slug, sku: variantSkuPath(product.sku) }}
           className={cn(
             "font-display text-navy leading-tight hover:text-terra transition-colors",
             large ? "text-[26px]" : "text-[17px]",
@@ -169,6 +183,12 @@ export function ProductCard({
             </span>
           )}
         </div>
+        {product.rating && product.rating.count > 0 && (
+          <div className="inline-flex items-center gap-1.5 text-[10.5px] text-ink-soft mt-0.5">
+            <Stars n={product.rating.avg} size={11} />
+            <span>({product.rating.count})</span>
+          </div>
+        )}
         {large && product.artisan && (
           <p className="text-[11px] text-ink-soft mt-1">
             {product.artisan} · {product.origin}

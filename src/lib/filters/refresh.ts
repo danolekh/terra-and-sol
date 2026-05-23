@@ -1,4 +1,3 @@
-import { sql } from "drizzle-orm";
 import { categories, categoryFacetIndexes } from "#/db/schema";
 import { buildFacetIndex, type Db } from "./build";
 import type { FacetIndexPayload } from "./types";
@@ -21,7 +20,7 @@ export async function refreshFacetIndex(
       set: {
         payload,
         productCount: payload.totalProducts,
-        updatedAt: sql`NOW()`,
+        updatedAt: new Date(),
       },
     });
   return payload;
