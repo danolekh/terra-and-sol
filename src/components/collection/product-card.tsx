@@ -143,11 +143,11 @@ export function ProductCard({
             />
           </button>
 
-          {/* Quick add — slides up on hover */}
+          {/* Quick add — slides up on hover (desktop only) */}
           <button
             type="button"
             onClick={handleQuickAdd}
-            className="absolute bottom-0 left-0 right-0 bg-gold text-cream border-none px-4 py-3.5 flex items-center justify-between text-[11px] tracking-[0.16em] uppercase font-bold cursor-pointer translate-y-full group-hover:translate-y-0 transition-transform duration-250"
+            className="absolute bottom-0 left-0 right-0 bg-gold text-cream border-none px-4 py-3.5 hidden lg:flex items-center justify-between text-[11px] tracking-[0.16em] uppercase font-bold cursor-pointer translate-y-full group-hover:translate-y-0 transition-transform duration-250"
           >
             <span>Quick Add</span>
             <span className="inline-flex gap-2.5 items-center">
