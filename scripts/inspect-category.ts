@@ -11,7 +11,7 @@
 
 import { config } from "dotenv";
 import { eq, inArray, sql } from "drizzle-orm";
-import { createDb } from "#/db";
+import { createDb } from "./lib/d1-db";
 import {
   artisans,
   artisanImages,

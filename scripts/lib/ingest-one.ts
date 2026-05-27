@@ -14,7 +14,12 @@
 import { existsSync, readdirSync, readFileSync, renameSync } from "node:fs";
 import { extname, join } from "node:path";
 import { eq, inArray } from "drizzle-orm";
-import { artisanImages, productImageFilters, productImages } from "#/db/schema";
+import {
+  artisanImages,
+  categoryImages,
+  productImageFilters,
+  productImages,
+} from "#/db/schema";
 import type { ImageSlot } from "./seed-manifest";
 import type { ArtisanImageSlot } from "./seed-artisan-manifest";
 
@@ -223,6 +228,93 @@ export async function ingestOneArtisan(
   if (!res.ok) {
     throw new Error(
       `POST /api/upload/artisan failed: ${res.status} ${await res.text()}`,
+    );
+  }
+  const response = await res.json();
+
+  const stemWithDir = filePath.slice(0, filePath.length - ext.length);
+  const uploadedPath = `${stemWithDir}.uploaded${ext}`;
+  renameSync(filePath, uploadedPath);
+
+  return { uploadedPath, response };
+}
+
+// ---------------------------------------------------------------------------
+// Category variants — collection-page heroes (no filters, keyed by category).
+// ---------------------------------------------------------------------------
+
+/** Build a Set of `${role}|${position}` for every existing category_images row. */
+export async function existingCategorySlotKeys(
+  db: any,
+  categoryId: string,
+): Promise<Set<string>> {
+  const rows = (await db
+    .select({ role: categoryImages.role, position: categoryImages.position })
+    .from(categoryImages)
+    .where(eq(categoryImages.categoryId, categoryId))) as Array<{
+    role: string;
+    position: number;
+  }>;
+  const keys = new Set<string>();
+  for (const r of rows) keys.add(`${r.role}|${r.position}`);
+  return keys;
+}
+
+export type IngestOneCategoryArgs = {
+  uploadEndpoint: string;
+  categoryId: string;
+  categorySlug: string;
+  role: string;
+  position: number;
+  altText: string;
+  aiPrompt: string;
+  filePath: string;
+  ext: string;
+  aiModel: string | null;
+  aiSeed: string | null;
+};
+
+export async function ingestOneCategory(
+  args: IngestOneCategoryArgs,
+): Promise<IngestOneResult> {
+  const {
+    uploadEndpoint,
+    categoryId,
+    categorySlug,
+    role,
+    position,
+    altText,
+    aiPrompt,
+    filePath,
+    ext,
+    aiModel,
+    aiSeed,
+  } = args;
+
+  const fileBytes = readFileSync(filePath);
+  const mime = MIME_BY_EXT[ext] ?? "application/octet-stream";
+  const file = new File([new Uint8Array(fileBytes)], `${categorySlug}${ext}`, {
+    type: mime,
+  });
+
+  const form = new FormData();
+  form.append("categoryId", categoryId);
+  form.append("categorySlug", categorySlug);
+  form.append("role", role);
+  form.append("position", String(position));
+  form.append("altText", altText);
+  form.append("aiPrompt", aiPrompt);
+  if (aiModel) form.append("aiModel", aiModel);
+  if (aiSeed) form.append("aiSeed", aiSeed);
+  form.append("file", file);
+
+  const res = await fetch(`${uploadEndpoint}/api/upload/category`, {
+    method: "POST",
+    body: form,
+  });
+  if (!res.ok) {
+    throw new Error(
+      `POST /api/upload/category failed: ${res.status} ${await res.text()}`,
     );
   }
   const response = await res.json();

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
   artisanImages,
+  categoryImages,
   mediaAssets,
   productImages,
   productImageFilters,
@@ -146,6 +147,61 @@ export async function createArtisanImage(
     await tx.insert(artisanImages).values({
       id: imageId,
       artisanId: input.artisanId,
+      mediaAssetId,
+      role: input.role,
+      position: input.position,
+    });
+
+    return { imageId, mediaAssetId, storageKey: input.asset.storageKey };
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Category images (collection-page heroes)
+// ---------------------------------------------------------------------------
+
+export type CreateCategoryImageInput = {
+  categoryId: string;
+  role: ImageRole; // typically "hero"
+  position: number;
+  asset: CreateImageInput["asset"];
+};
+
+/**
+ * Inserts a media_asset and a category_images row pointing to it. Mirrors
+ * createArtisanImage but writes to the category side. No filters.
+ */
+export async function createCategoryImage(
+  input: CreateCategoryImageInput,
+): Promise<CreateImageResult> {
+  const aiGenerated = Boolean(
+    input.asset.aiPrompt || input.asset.aiModel || input.asset.aiSeed,
+  );
+
+  return db.transaction(async (tx) => {
+    const mediaAssetId = randomUUID();
+    await tx.insert(mediaAssets).values({
+      id: mediaAssetId,
+      storageKey: input.asset.storageKey,
+      mimeType: input.asset.mimeType,
+      width: input.asset.width,
+      height: input.asset.height,
+      bytes: input.asset.bytes,
+      blurhash: input.asset.blurhash,
+      blurDataUri: input.asset.blurDataUri,
+      dominantColorHex: input.asset.dominantColorHex,
+      variants: input.asset.variants,
+      altText: input.asset.altText,
+      aiGenerated,
+      aiPrompt: input.asset.aiPrompt,
+      aiModel: input.asset.aiModel,
+      aiSeed: input.asset.aiSeed,
+    });
+
+    const imageId = randomUUID();
+    await tx.insert(categoryImages).values({
+      id: imageId,
+      categoryId: input.categoryId,
       mediaAssetId,
       role: input.role,
       position: input.position,

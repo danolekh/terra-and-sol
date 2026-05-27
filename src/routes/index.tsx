@@ -5,6 +5,7 @@ import {
   AzulejoTileBackground,
   AZULEJO_TILE_URL,
 } from "#/components/ui/azulejo-strip";
+import { SiteImage } from "#/components/ui/site-image";
 import { ProductCard, type ProductCardData } from "#/components/collection/product-card";
 import { getCategoryData } from "#/lib/loaders";
 
@@ -79,7 +80,13 @@ function Home() {
               }}
               aria-hidden
             />
-            <HeroPlaceholder />
+            <SiteImage
+              slot="home-hero"
+              priority
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="absolute inset-0 h-full w-full rounded-sm object-cover"
+              fallback={<HeroPlaceholder />}
+            />
           </div>
         </div>
       </section>
@@ -187,11 +194,20 @@ function Home() {
               </span>
             </div>
             <div className="relative aspect-[5/4] overflow-hidden">
-              <div className="absolute inset-0 bg-navy-deep" />
-              <AzulejoTileBackground opacity={0.18} size={120} />
-              <div className="absolute inset-0 flex items-center justify-center text-[11px] tracking-[0.16em] uppercase text-cream/60">
-                Mediterranean courtyard
-              </div>
+              <SiteImage
+                slot="home-story"
+                sizes="(max-width: 1024px) 100vw, 55vw"
+                className="absolute inset-0 h-full w-full object-cover"
+                fallback={
+                  <>
+                    <div className="absolute inset-0 bg-navy-deep" />
+                    <AzulejoTileBackground opacity={0.18} size={120} />
+                    <div className="absolute inset-0 flex items-center justify-center text-[11px] tracking-[0.16em] uppercase text-cream/60">
+                      Mediterranean courtyard
+                    </div>
+                  </>
+                }
+              />
             </div>
           </div>
         </div>

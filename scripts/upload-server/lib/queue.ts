@@ -25,13 +25,15 @@
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { artisans, products } from "#/db/schema";
+import { artisans, categories, products } from "#/db/schema";
 import {
   existingArtisanSlotKeys,
+  existingCategorySlotKeys,
   existingSlotKeys,
   findSourceFile,
   ingestOne,
   ingestOneArtisan,
+  ingestOneCategory,
   slotKey,
   uploadedFileExists,
 } from "../../lib/ingest-one";
@@ -45,10 +47,17 @@ import {
   artisanDir,
   readArtisanManifest,
 } from "../../lib/seed-artisan-manifest";
+import {
+  type SiteImageSlot,
+  readSiteManifest,
+  SITE_ROOT,
+} from "../../lib/seed-site-manifest";
+import { ingestStaticSlot } from "../../lib/ingest-site-core";
 import { db } from "./db";
 
 const CLAIM_TTL_MS = 5 * 60 * 1000;
 const ARTISANS_SCOPE = "artisans";
+const SITE_SCOPE = "site";
 
 function uploadEndpoint(): string {
   return (
@@ -57,7 +66,7 @@ function uploadEndpoint(): string {
   );
 }
 
-export type SubjectType = "product" | "artisan";
+export type SubjectType = "product" | "artisan" | "site";
 
 /**
  * `productSlug` and `productId` are polymorphic identifiers: for product
@@ -68,7 +77,7 @@ export type SubjectType = "product" | "artisan";
 export type QueueItem = {
   productSlug: string;
   productId: string;
-  slot: ImageSlot | ArtisanImageSlot;
+  slot: ImageSlot | ArtisanImageSlot | SiteImageSlot;
   isNewProduct: boolean;
   index: number; // 1-based position in the original pending list
 };
@@ -116,9 +125,9 @@ class Queue {
   async start(
     categorySlug: string,
   ): Promise<{ total: number; remaining: number; done: number; failed: number }> {
-    return categorySlug === ARTISANS_SCOPE
-      ? this.startArtisans()
-      : this.startProducts(categorySlug);
+    if (categorySlug === ARTISANS_SCOPE) return this.startArtisans();
+    if (categorySlug === SITE_SCOPE) return this.startSite();
+    return this.startProducts(categorySlug);
   }
 
   private async startProducts(
@@ -326,6 +335,124 @@ class Queue {
     };
   }
 
+  private async startSite(): Promise<{
+    total: number;
+    remaining: number;
+    done: number;
+    failed: number;
+  }> {
+    const manifest = readSiteManifest();
+
+    const categoryRows = await db
+      .select({ id: categories.id, slug: categories.slug })
+      .from(categories);
+    const idBySlug = new Map(categoryRows.map((r) => [r.slug, r.id]));
+
+    let doneOnStart = 0;
+    const orphanFailures: Failure[] = [];
+    // Each site slot is its own "subject" (one ChatGPT conversation each) since
+    // the editorial scenes are unrelated.
+    const itemsBySlot: Array<{
+      productSlug: string;
+      productId: string;
+      slots: SiteImageSlot[];
+    }> = [];
+
+    for (const slot of manifest.images) {
+      const categoryId =
+        slot.store === "r2" ? idBySlug.get(slot.categorySlug ?? "") : undefined;
+      if (slot.store === "r2" && !categoryId) {
+        orphanFailures.push({
+          productSlug: slot.slot_id,
+          slotId: slot.slot_id,
+          reason: `category "${slot.categorySlug}" not seeded`,
+          at: Date.now(),
+        });
+        continue;
+      }
+
+      if (uploadedFileExists(SITE_ROOT, slot.slot_id)) {
+        doneOnStart += 1;
+        continue;
+      }
+      if (
+        slot.store === "r2" &&
+        categoryId &&
+        (await existingCategorySlotKeys(db, categoryId)).has("hero|0")
+      ) {
+        doneOnStart += 1;
+        continue;
+      }
+
+      const source = findSourceFile(SITE_ROOT, slot.slot_id);
+      if (source) {
+        try {
+          if (slot.store === "public") {
+            await ingestStaticSlot(
+              slot.slot_id,
+              slot.width,
+              slot.alt_text,
+              source.path,
+              source.ext,
+            );
+          } else {
+            await ingestOneCategory({
+              uploadEndpoint: uploadEndpoint(),
+              categoryId: categoryId!,
+              categorySlug: slot.categorySlug!,
+              role: "hero",
+              position: 0,
+              altText: slot.alt_text,
+              aiPrompt: slot.prompt,
+              filePath: source.path,
+              ext: source.ext,
+              aiModel: manifest.ai_model_default,
+              aiSeed: manifest.ai_seed_default,
+            });
+          }
+          doneOnStart += 1;
+          continue;
+        } catch (err) {
+          orphanFailures.push({
+            productSlug: slot.slot_id,
+            slotId: slot.slot_id,
+            reason: `orphan-ingest-failed: ${(err as Error).message}`,
+            at: Date.now(),
+          });
+        }
+      }
+
+      itemsBySlot.push({
+        productSlug: slot.slot_id,
+        productId: categoryId ?? "",
+        slots: [slot],
+      });
+    }
+
+    const pending = buildPendingList(itemsBySlot);
+    const total = doneOnStart + pending.length + orphanFailures.length;
+
+    this.states.set(SITE_SCOPE, {
+      categorySlug: SITE_SCOPE,
+      subjectType: "site",
+      aiModelDefault: manifest.ai_model_default,
+      aiSeedDefault: manifest.ai_seed_default,
+      total,
+      doneOnStart,
+      pending,
+      claimed: new Map(),
+      failed: orphanFailures,
+      startedAt: Date.now(),
+    });
+
+    return {
+      total,
+      remaining: pending.length,
+      done: doneOnStart,
+      failed: orphanFailures.length,
+    };
+  }
+
   next(
     categorySlug: string,
   ): { item: QueueItem; total: number } | null {
@@ -378,37 +505,67 @@ class Queue {
     const dir =
       state.subjectType === "artisan"
         ? artisanDir(productSlug)
-        : productDir(categorySlug, productSlug);
+        : state.subjectType === "site"
+          ? SITE_ROOT
+          : productDir(categorySlug, productSlug);
     mkdirSync(dir, { recursive: true });
     const filePath = join(dir, `${slotId}${ext}`);
     writeFileSync(filePath, fileBuffer);
 
     try {
-      const result =
-        state.subjectType === "artisan"
-          ? await ingestOneArtisan({
-              uploadEndpoint: uploadEndpoint(),
-              artisanId: claim.item.productId,
-              artisanSlug: productSlug,
-              slot: claim.item.slot as ArtisanImageSlot,
-              filePath,
-              ext,
-              aiModel: state.aiModelDefault,
-              aiSeed: state.aiSeedDefault,
-            })
-          : await ingestOne({
-              uploadEndpoint: uploadEndpoint(),
-              productId: claim.item.productId,
-              productSlug,
-              slot: claim.item.slot as ImageSlot,
-              filePath,
-              ext,
-              aiModel: state.aiModelDefault,
-              aiSeed: state.aiSeedDefault,
-            });
+      let imageId = "";
+      if (state.subjectType === "site") {
+        const slot = claim.item.slot as SiteImageSlot;
+        if (slot.store === "public") {
+          await ingestStaticSlot(
+            slot.slot_id,
+            slot.width,
+            slot.alt_text,
+            filePath,
+            ext,
+          );
+        } else {
+          const r = await ingestOneCategory({
+            uploadEndpoint: uploadEndpoint(),
+            categoryId: claim.item.productId,
+            categorySlug: slot.categorySlug!,
+            role: "hero",
+            position: 0,
+            altText: slot.alt_text,
+            aiPrompt: slot.prompt,
+            filePath,
+            ext,
+            aiModel: state.aiModelDefault,
+            aiSeed: state.aiSeedDefault,
+          });
+          imageId = (r.response as { imageId?: string }).imageId ?? "";
+        }
+      } else if (state.subjectType === "artisan") {
+        const r = await ingestOneArtisan({
+          uploadEndpoint: uploadEndpoint(),
+          artisanId: claim.item.productId,
+          artisanSlug: productSlug,
+          slot: claim.item.slot as ArtisanImageSlot,
+          filePath,
+          ext,
+          aiModel: state.aiModelDefault,
+          aiSeed: state.aiSeedDefault,
+        });
+        imageId = (r.response as { imageId?: string }).imageId ?? "";
+      } else {
+        const r = await ingestOne({
+          uploadEndpoint: uploadEndpoint(),
+          productId: claim.item.productId,
+          productSlug,
+          slot: claim.item.slot as ImageSlot,
+          filePath,
+          ext,
+          aiModel: state.aiModelDefault,
+          aiSeed: state.aiSeedDefault,
+        });
+        imageId = (r.response as { imageId?: string }).imageId ?? "";
+      }
       state.claimed.delete(key);
-      const imageId =
-        (result.response as { imageId?: string }).imageId ?? "";
       return { imageId };
     } catch (err) {
       state.claimed.delete(key);
@@ -480,7 +637,7 @@ function buildPendingList(
   itemsBySubject: Array<{
     productSlug: string;
     productId: string;
-    slots: Array<ImageSlot | ArtisanImageSlot>;
+    slots: Array<ImageSlot | ArtisanImageSlot | SiteImageSlot>;
   }>,
 ): QueueItem[] {
   const pending: QueueItem[] = [];

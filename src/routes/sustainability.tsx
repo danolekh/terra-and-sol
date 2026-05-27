@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { StaticPage } from "#/components/static-page";
 import { getStaticPage } from "#/lib/content/static-pages";
+import { siteImages } from "#/lib/site-images.gen";
 
 export const Route = createFileRoute("/sustainability")({
   loader: () => {
@@ -21,5 +22,5 @@ export const Route = createFileRoute("/sustainability")({
 
 function SustainabilityRoute() {
   const page = Route.useLoaderData();
-  return <StaticPage {...page} />;
+  return <StaticPage {...page} heroImage={siteImages["sustainability-hero"]} />;
 }

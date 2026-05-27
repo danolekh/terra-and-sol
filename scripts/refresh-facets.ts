@@ -12,7 +12,7 @@
 
 import { config } from "dotenv";
 import { eq } from "drizzle-orm";
-import { createDb } from "#/db";
+import { createDb } from "./lib/d1-db";
 import { categories } from "#/db/schema";
 import {
   refreshAllFacetIndexes,

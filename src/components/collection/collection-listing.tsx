@@ -64,6 +64,13 @@ export type CollectionProduct = {
 export type CollectionListingProps = {
   activeSlug: string;
   categoryName: string;
+  /** Editorial hero shown beside the title. Falls back to the tile placeholder. */
+  hero?: {
+    src: string;
+    srcSet?: string;
+    blurDataUri?: string | null;
+    alt: string;
+  } | null;
   categories: readonly CategoryChip[];
   products: readonly CollectionProduct[];
   defs: readonly FilterDef[];
@@ -90,6 +97,7 @@ export type CollectionListingProps = {
 export function CollectionListing({
   activeSlug,
   categoryName,
+  hero,
   categories,
   products,
   defs,
@@ -235,10 +243,30 @@ export function CollectionListing({
             </p>
           </div>
           <div className="relative aspect-[3/2] overflow-hidden bg-cream-warm max-md:aspect-[16/10]">
-            <AzulejoTileBackground opacity={0.12} size={140} />
-            <div className="absolute inset-0 flex items-center justify-center text-[10px] tracking-[0.16em] uppercase text-ink-soft/70">
-              Collection hero
-            </div>
+            {hero ? (
+              <img
+                src={hero.src}
+                srcSet={hero.srcSet}
+                sizes="(max-width: 1024px) 100vw, 40vw"
+                alt={hero.alt}
+                className="absolute inset-0 h-full w-full object-cover"
+                style={
+                  hero.blurDataUri
+                    ? {
+                        backgroundImage: `url(${hero.blurDataUri})`,
+                        backgroundSize: "cover",
+                      }
+                    : undefined
+                }
+              />
+            ) : (
+              <>
+                <AzulejoTileBackground opacity={0.12} size={140} />
+                <div className="absolute inset-0 flex items-center justify-center text-[10px] tracking-[0.16em] uppercase text-ink-soft/70">
+                  Collection hero
+                </div>
+              </>
+            )}
             <div className="absolute top-4 left-4 bg-paper/95 px-3 py-1.5 text-[10px] tracking-[0.16em] uppercase font-bold text-navy max-md:hidden">
               Spring · 2026
             </div>

@@ -23,7 +23,7 @@
 
 import { config } from "dotenv";
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { createDb } from "#/db";
+import { createDb } from "./lib/d1-db";
 import {
   categories,
   categoryAttributes,

@@ -17,7 +17,7 @@
 
 import { config } from "dotenv";
 import { inArray } from "drizzle-orm";
-import { createDb } from "#/db";
+import { createDb } from "./lib/d1-db";
 import { products } from "#/db/schema";
 import { hashPassword } from "#/lib/auth/password";
 import {

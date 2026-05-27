@@ -20,6 +20,10 @@ categories: {
     attributes: r.many.categoryAttributes({
         from: r.categories.id,
         to: r.categoryAttributes.categoryId,
+    }),
+    images: r.many.categoryImages({
+        from: r.categories.id,
+        to: r.categoryImages.categoryId,
     })
 },
 products: {
@@ -107,6 +111,10 @@ mediaAssets: {
         from: r.mediaAssets.id,
         to: r.artisanImages.mediaAssetId,
     }),
+    categoryUsages: r.many.categoryImages({
+        from: r.mediaAssets.id,
+        to: r.categoryImages.mediaAssetId,
+    }),
 },
 artisans: {
     products: r.many.products({
@@ -134,6 +142,18 @@ artisanImages: {
     }),
     asset: r.one.mediaAssets({
         from: r.artisanImages.mediaAssetId,
+        to: r.mediaAssets.id,
+        optional: false,
+    }),
+},
+categoryImages: {
+    category: r.one.categories({
+        from: r.categoryImages.categoryId,
+        to: r.categories.id,
+        optional: false,
+    }),
+    asset: r.one.mediaAssets({
+        from: r.categoryImages.mediaAssetId,
         to: r.mediaAssets.id,
         optional: false,
     }),

@@ -1,4 +1,5 @@
 import { AZULEJO_TILE_URL } from "#/components/ui/azulejo-strip";
+import { SiteImage, hasSiteImage } from "#/components/ui/site-image";
 
 export type CoverCopy = {
   coverTag: string;
@@ -25,6 +26,14 @@ export function CoverPanel({ copy }: { copy: CoverCopy }) {
         }}
       />
 
+      {/* Editorial cover photo (over the tile fill, under the labels/quote).
+          Falls back to the tile texture until the image is generated. */}
+      <SiteImage
+        slot="auth-cover"
+        sizes="(max-width: 768px) 0px, 45vw"
+        className="absolute inset-0 z-[1] h-full w-full object-cover"
+      />
+
       {/* Vertical tile strip along the inner edge to echo the design. */}
       <div
         aria-hidden
@@ -43,10 +52,12 @@ export function CoverPanel({ copy }: { copy: CoverCopy }) {
         <span>◆ &nbsp;Azulejo · Members</span>
       </div>
 
-      {/* Cover label centered low — placeholder until a real image lands */}
-      <div className="absolute inset-x-0 top-1/2 z-[2] -translate-y-1/2 text-center font-mono text-[10.5px] uppercase tracking-[0.18em] text-cream/40">
-        {copy.coverTag}
-      </div>
+      {/* Cover label centered low — placeholder shown only until a real image lands */}
+      {!hasSiteImage("auth-cover") && (
+        <div className="absolute inset-x-0 top-1/2 z-[2] -translate-y-1/2 text-center font-mono text-[10.5px] uppercase tracking-[0.18em] text-cream/40">
+          {copy.coverTag}
+        </div>
+      )}
 
       {/* Quote overlay */}
       <div

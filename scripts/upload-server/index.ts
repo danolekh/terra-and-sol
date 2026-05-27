@@ -20,11 +20,13 @@ import {
   getArtisanName,
   getProductName,
   listArtisans,
+  listCategories,
   listProductFilters,
   listProducts,
 } from "./lib/queries";
 import {
   createArtisanImage,
+  createCategoryImage,
   createProductImage,
   type ArtisanImageRole,
   type FilterInput,
@@ -68,6 +70,10 @@ api.get("/products/:id/filters", async (c) => {
 
 api.get("/artisans", async (c) => {
   return c.json(await listArtisans());
+});
+
+api.get("/categories", async (c) => {
+  return c.json(await listCategories());
 });
 
 api.post("/upload", async (c) => {
@@ -215,6 +221,73 @@ api.post("/upload/artisan", async (c) => {
 
   const result = await createArtisanImage({
     artisanId,
+    role,
+    position,
+    asset: {
+      storageKey: key,
+      mimeType: probed.mimeType,
+      width: probed.width,
+      height: probed.height,
+      bytes: probed.bytes,
+      blurhash: probed.blurhash,
+      blurDataUri: probed.blurDataUri,
+      dominantColorHex: probed.dominantColorHex,
+      variants,
+      altText,
+      aiPrompt,
+      aiModel,
+      aiSeed,
+    },
+  });
+
+  return c.json({
+    ...result,
+    url: `${S3_ENDPOINT}/${S3_BUCKET}/${key}`,
+    probe: probed,
+    altText,
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Category image upload — collection-page hero. Parallel to /upload/artisan;
+// writes to category_images. Keyed under site/categories/<slug>/.
+// ---------------------------------------------------------------------------
+
+api.post("/upload/category", async (c) => {
+  const form = await c.req.parseBody({ all: false });
+
+  const categoryId = String(form.categoryId ?? "");
+  const categorySlug = String(form.categorySlug ?? "");
+  const role = (String(form.role ?? "hero") || "hero") as ImageRole;
+  const position = Number(form.position ?? 0);
+  const altTextRaw = String(form.altText ?? "").trim();
+  const aiPrompt = String(form.aiPrompt ?? "").trim() || null;
+  const aiModel = String(form.aiModel ?? "").trim() || null;
+  const aiSeed = String(form.aiSeed ?? "").trim() || null;
+
+  if (!categoryId) return c.json({ error: "categoryId required" }, 400);
+  if (!categorySlug) return c.json({ error: "categorySlug required" }, 400);
+  if (!ROLES.includes(role)) return c.json({ error: `invalid role: ${role}` }, 400);
+  if (!Number.isFinite(position)) return c.json({ error: "invalid position" }, 400);
+
+  const file = form.file;
+  if (!(file instanceof File)) return c.json({ error: "file required" }, 400);
+
+  const buf = Buffer.from(await file.arrayBuffer());
+  const probed = await probeImage(buf);
+
+  const altText = altTextRaw || `${categorySlug} collection`;
+
+  const key = `site/categories/${categorySlug}/${crypto.randomUUID()}.${probed.ext}`;
+
+  const variantDrafts = await generateVariants(buf, probed.width);
+  const [, variants] = await Promise.all([
+    putObject(key, buf, probed.mimeType),
+    putVariants(key, variantDrafts),
+  ]);
+
+  const result = await createCategoryImage({
+    categoryId,
     role,
     position,
     asset: {

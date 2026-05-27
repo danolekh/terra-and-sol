@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import {
   artisans,
+  categories,
   products,
   variantAttributes,
   variants,
@@ -84,4 +85,11 @@ export async function getArtisanName(artisanId: string): Promise<string | null> 
     .where(eq(artisans.id, artisanId))
     .limit(1);
   return row?.name ?? null;
+}
+
+export async function listCategories() {
+  return db
+    .select({ id: categories.id, name: categories.name, slug: categories.slug })
+    .from(categories)
+    .orderBy(categories.name);
 }

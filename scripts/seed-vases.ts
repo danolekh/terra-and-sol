@@ -15,7 +15,7 @@
  */
 
 import { config } from "dotenv";
-import { createDb } from "#/db";
+import { createDb } from "./lib/d1-db";
 import { type AttrValue, text, num, bool, slugify } from "./lib/seed-helpers";
 import {
   type Manifest,

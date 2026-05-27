@@ -7,7 +7,6 @@ import {
   Search,
   ShoppingBag,
   User,
-  ArrowRight,
 } from "lucide-react";
 import {
   NavigationMenu,
@@ -304,7 +303,7 @@ function MobileCartButton() {
 function ShopPanel({ categories }: { categories: readonly HeaderCategory[] }) {
   return (
     <div className="w-screen">
-      <div className="mx-auto max-w-[1440px] grid grid-cols-[1.4fr_1fr] gap-12 px-14 py-9 max-md:grid-cols-1 max-md:px-6 max-md:py-6">
+      <div className="mx-auto max-w-[1440px] px-14 py-9 max-md:px-6 max-md:py-6">
         <PanelColumn title="Shop by Category">
           <ul className="list-none p-0 m-0 flex flex-col gap-3.5">
             {categories.map((c) => (
@@ -333,23 +332,6 @@ function ShopPanel({ categories }: { categories: readonly HeaderCategory[] }) {
             ))}
           </ul>
         </PanelColumn>
-        <div>
-          <div className="eyebrow mb-4">This Season</div>
-          <div className="relative aspect-[4/5] mb-3.5 overflow-hidden bg-cream-warm">
-            <div className="absolute inset-0 flex items-center justify-center text-[10px] tracking-[0.12em] text-ink-soft/70">
-              LATE-SPRING EDIT
-            </div>
-          </div>
-          <div className="font-display text-2xl text-navy leading-tight">
-            The Late-Spring Edit
-          </div>
-          <p className="text-[13px] text-ink-soft mt-1.5 mb-3">
-            Sun-baked ceramics &amp; linens for a slower season.
-          </p>
-          <span className="text-[11px] tracking-[0.16em] uppercase text-terra font-semibold inline-flex gap-1.5 items-center">
-            Shop the Edit <ArrowRight className="size-3.5" />
-          </span>
-        </div>
       </div>
     </div>
   );

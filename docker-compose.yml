@@ -1,16 +1,4 @@
 services:
-  db:
-    image: postgres
-    container_name: terra-sol-db
-    environment:
-      POSTGRES_PASSWORD: example
-      POSTGRES_DB: postgres
-    ports:
-      - "5432:5432"
-    volumes:
-      - pgdata:/var/lib/postgresql
-    restart: unless-stopped
-
   minio:
     image: minio/minio:latest
     container_name: terra-sol-minio
@@ -26,12 +14,4 @@ services:
     restart: unless-stopped
 
 volumes:
-  # Reuses the anonymous volume created by the existing standalone
-  # terra-sol-db container so seeded data survives the switch to compose.
-  # Created externally via:
-  #   docker volume create --name terra-sol-pgdata --opt o=bind ...
-  # Or just left as the existing anonymous volume by its hash.
-  pgdata:
-    external: true
-    name: ab43e38bcd0978fe733c86e0f5aebe61da8d9414f57a68905179db157c0e1b22
   miniodata:

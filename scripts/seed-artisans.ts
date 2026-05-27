@@ -17,7 +17,7 @@
  */
 
 import { config } from "dotenv";
-import { createDb } from "#/db";
+import { createDb } from "./lib/d1-db";
 import { slugify } from "./lib/seed-helpers";
 import {
   type ArtisanImageSlot,

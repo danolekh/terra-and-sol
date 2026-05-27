@@ -1,10 +1,17 @@
 import * as React from "react";
-import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-router";
+import {
+  HeadContent,
+  Link,
+  Outlet,
+  Scripts,
+  createRootRoute,
+} from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 
 import appCss from "../styles.css?url";
 import { Header } from "#/components/header";
+import { SiteImage } from "#/components/ui/site-image";
 import { SiteFooter } from "#/components/footer";
 import { CartDrawer } from "#/components/cart/cart-drawer";
 import { SearchDrawer } from "#/components/search/search-drawer";
@@ -48,7 +55,40 @@ export const Route = createRootRoute({
   }),
   shellComponent: RootDocument,
   component: RootLayout,
+  notFoundComponent: NotFound,
 });
+
+function NotFound() {
+  return (
+    <main className="mx-auto max-w-[1440px] px-14 py-24 max-md:px-6">
+      <div className="mx-auto max-w-[620px] text-center">
+        <div className="relative mx-auto mb-10 aspect-[3/2] max-w-[420px] overflow-hidden rounded-sm">
+          <SiteImage
+            slot="not-found"
+            className="absolute inset-0 h-full w-full object-cover"
+            fallback={<div className="absolute inset-0 bg-cream-warm" />}
+          />
+        </div>
+        <div className="eyebrow mb-3">404</div>
+        <h1 className="font-display text-navy text-[44px] tracking-[-0.02em] leading-tight mb-4">
+          This page wandered off.
+        </h1>
+        <p className="text-ink-soft mb-8 leading-relaxed">
+          The piece you&apos;re looking for isn&apos;t here. Let&apos;s get you
+          back to the collection.
+        </p>
+        <Link
+          to="/collection/$slug"
+          params={{ slug: "all" }}
+          search={{ sort: "featured" }}
+          className="text-[11px] tracking-[0.16em] uppercase font-semibold text-terra"
+        >
+          Back to the collection →
+        </Link>
+      </div>
+    </main>
+  );
+}
 
 function RootLayout() {
   const { header, cart, user, favoriteIds } = Route.useLoaderData();

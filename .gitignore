@@ -4,6 +4,7 @@ dist
 dist-ssr
 *.local
 .env
+.dev.vars
 .nitro
 .tanstack
 .wrangler
@@ -20,6 +21,13 @@ products/**/*.uploaded.*
 
 products/
 artisans/
+
+# site image staging (generated source images); manifest.json + public/site/ are tracked
+site/*.png
+site/*.jpg
+site/*.jpeg
+site/*.webp
+site/*.uploaded.*
 design/claude-design
 
 .claude/settings.local.json

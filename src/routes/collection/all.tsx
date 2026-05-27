@@ -6,6 +6,7 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { CollectionListing } from "#/components/collection/collection-listing";
+import { siteImages } from "#/lib/site-images.gen";
 import { getCollectionPageData } from "#/lib/loaders";
 import {
   collectionPageSearchSchema,
@@ -169,6 +170,7 @@ function CollectionAllPage() {
   return (
     <CollectionListing
       activeSlug="all"
+      hero={siteImages["all"]}
       categoryName={category.name}
       categories={categories}
       products={category.products}

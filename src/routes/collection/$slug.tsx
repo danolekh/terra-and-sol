@@ -165,6 +165,7 @@ function RouteComponent() {
     <CollectionListing
       activeSlug={params.slug}
       categoryName={category.name}
+      hero={category.hero}
       categories={categories}
       products={category.products}
       defs={category.defs}

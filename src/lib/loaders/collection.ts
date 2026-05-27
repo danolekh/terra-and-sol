@@ -11,6 +11,7 @@ import {
   variants as variantsTable,
 } from "#/db/schema";
 import { withDb, type Db } from "#/db/with-db.server";
+import { defaultSrc, imageSrcSet } from "#/lib/media";
 import { attrsToRecord, matchesAll, pickImage } from "#/lib/variant-match";
 import type { FilterDef } from "#/lib/filters/types";
 import {
@@ -241,6 +242,24 @@ export const getCollectionPageData = createServerFn({ method: "GET" })
         };
       });
 
+      // Collection-page hero (real categories only; "all" uses a static image).
+      const heroRow = categoryId
+        ? await db.query.categoryImages.findFirst({
+            where: { categoryId, role: "hero" },
+            with: { asset: true },
+          })
+        : null;
+      const hero = heroRow
+        ? {
+            src: defaultSrc(heroRow.asset.storageKey, heroRow.asset.variants, 1920),
+            srcSet: imageSrcSet(heroRow.asset.variants),
+            alt: heroRow.asset.altText,
+            blurDataUri: heroRow.asset.blurDataUri,
+            width: heroRow.asset.width,
+            height: heroRow.asset.height,
+          }
+        : null;
+
       const name = resolved === "all" ? "All Pieces" : resolved.name;
       const slug = resolved === "all" ? "all" : resolved.slug;
       const id = resolved === "all" ? "all" : resolved.id;
@@ -248,6 +267,7 @@ export const getCollectionPageData = createServerFn({ method: "GET" })
         id,
         name,
         slug,
+        hero,
         products: productCards,
         defs: defsWithCounts,
         filteredCount,

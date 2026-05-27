@@ -11,8 +11,8 @@ import { globSync } from 'node:fs'
 
 // Build-time prerender list. Walked from the local D1 sqlite file under
 // .wrangler/state/ so a new product/category/artisan is picked up without
-// touching this file — just re-run `scripts/pg-to-d1.ts` (or whatever
-// populates the local D1) and rebuild.
+// touching this file — just re-run the seed scripts (which write directly
+// to the local D1) and rebuild.
 //
 // If the file isn't there (e.g. CI without local D1 setup), fall back to
 // the non-DB pages only. Production routes not in this list are still
