@@ -25,7 +25,6 @@ import {
   AccordionPanel,
   AccordionTrigger,
 } from "#/components/ui/accordion";
-import { AzulejoTileBackground } from "#/components/ui/azulejo-strip";
 import { PdpGallery } from "#/components/pdp/gallery";
 import { StickyBuyBar } from "#/components/pdp/sticky-buy-bar";
 import { ReviewsSection } from "#/components/pdp/reviews";
@@ -536,31 +535,6 @@ function PdpPage() {
                 </AccordionPanel>
               </AccordionItem>
             </Accordion>
-          </div>
-        </div>
-      </section>
-
-      {/* Atelier story strip */}
-      <section className="bg-navy text-cream">
-        <div className="mx-auto max-w-[1440px] px-14 grid grid-cols-[1.2fr_1fr] gap-16 items-center py-22 max-lg:grid-cols-1 max-lg:gap-9 max-lg:py-16 max-lg:px-6 max-sm:px-5 max-sm:py-12 max-sm:gap-7">
-          <div className="relative aspect-[5/4] overflow-hidden max-lg:aspect-[16/10] max-lg:max-w-[640px] max-sm:aspect-[4/3]">
-            <div className="absolute inset-0 bg-navy-deep" />
-            <AzulejoTileBackground opacity={0.18} size={120} />
-            <div className="absolute inset-0 flex items-center justify-center text-[11px] tracking-[0.16em] uppercase text-cream/60">
-              At the wheel
-            </div>
-          </div>
-          <div>
-            <div className="eyebrow text-gold-soft mb-4">From the Atelier</div>
-            <h2 className="font-display text-cream text-[48px] leading-[1.05] mb-5 tracking-[-0.015em] max-lg:text-[36px] max-sm:text-[28px]">
-              &ldquo;I paint the same line my grandmother painted.&rdquo;
-            </h2>
-            <p className="text-[14.5px] leading-relaxed text-cream/85 mb-5 max-w-[460px]">
-              In a tin-roofed studio outside Loulé, the Ferreira family has
-              hand-painted azulejo motifs for four generations. Each bowl takes
-              three hours: throwing, drying, painting, glazing, two firings.
-              The cobalt is mixed by hand.
-            </p>
           </div>
         </div>
       </section>
