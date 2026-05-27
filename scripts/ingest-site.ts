@@ -62,7 +62,10 @@ async function main(): Promise<void> {
     const source = findSourceFile(SITE_ROOT, slot.slot_id);
     if (source) {
       try {
-        await optimizeToPublic(slot.slot_id, slot.width, slot.alt_text, source.path);
+        await optimizeToPublic(slot.slot_id, slot.width, slot.alt_text, source.path, {
+          height: slot.height,
+          fit: slot.fit,
+        });
         const stem = source.path.slice(0, source.path.length - source.ext.length);
         renameSync(source.path, `${stem}.uploaded${source.ext}`);
         optimized += 1;

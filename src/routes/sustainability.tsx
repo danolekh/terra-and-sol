@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { StaticPage } from "#/components/static-page";
 import { getStaticPage } from "#/lib/content/static-pages";
 import { siteImages } from "#/lib/site-images.gen";
+import { seo, ogImage } from "#/lib/seo";
 
 export const Route = createFileRoute("/sustainability")({
   loader: () => {
@@ -9,14 +10,13 @@ export const Route = createFileRoute("/sustainability")({
     if (!page) throw notFound();
     return page;
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: `${loaderData?.title ?? "Sustainability"} — Terra & Sol` },
-      ...(loaderData?.description
-        ? [{ name: "description", content: loaderData.description }]
-        : []),
-    ],
-  }),
+  head: ({ loaderData }) =>
+    seo({
+      title: loaderData?.title ?? "Sustainability",
+      description: loaderData?.description,
+      path: "/sustainability",
+      image: ogImage("og-sustainability"),
+    }),
   component: SustainabilityRoute,
 });
 

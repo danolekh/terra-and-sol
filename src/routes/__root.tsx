@@ -21,6 +21,7 @@ import { hydrateCart } from "#/lib/cart/store";
 import { getCurrentUser } from "#/lib/auth/server";
 import { getFavoriteIds } from "#/lib/favorites/server";
 import { hydrateFavorites } from "#/lib/favorites/store";
+import { SITE_NAME, DEFAULT_DESCRIPTION, absUrl } from "#/lib/seo";
 
 export const Route = createRootRoute({
   loader: async () => {
@@ -32,27 +33,49 @@ export const Route = createRootRoute({
     ]);
     return { header, cart, user, favoriteIds };
   },
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Terra & Sol" },
-    ],
-    links: [
-      { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      {
-        rel: "preconnect",
-        href: "https://fonts.gstatic.com",
-        crossOrigin: "anonymous",
-      },
-      {
-        rel: "stylesheet",
-        href:
-          "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
-      },
-    ],
-  }),
+  head: () => {
+    // Sitewide defaults. Per-route head() overrides these by the same meta key
+    // (TanStack dedupes meta by name/property, deeper routes win). Canonical and
+    // image dimensions are intentionally NOT set here — routes own those.
+    const defaultOg = absUrl("/site/og-default.webp");
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { title: SITE_NAME },
+        { name: "description", content: DEFAULT_DESCRIPTION },
+        { name: "theme-color", content: "#14365B" },
+        { property: "og:site_name", content: SITE_NAME },
+        { property: "og:type", content: "website" },
+        { property: "og:image", content: defaultOg },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:image", content: defaultOg },
+      ],
+      links: [
+        { rel: "stylesheet", href: appCss },
+        { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+        {
+          rel: "alternate icon",
+          href: "/favicon-32.png",
+          sizes: "32x32",
+          type: "image/png",
+        },
+        { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+        { rel: "manifest", href: "/site.webmanifest" },
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        {
+          rel: "preconnect",
+          href: "https://fonts.gstatic.com",
+          crossOrigin: "anonymous",
+        },
+        {
+          rel: "stylesheet",
+          href:
+            "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
+        },
+      ],
+    };
+  },
   shellComponent: RootDocument,
   component: RootLayout,
   notFoundComponent: NotFound,

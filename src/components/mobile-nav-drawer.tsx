@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Drawer } from "@base-ui/react/drawer";
-import { Instagram, Facebook, Hexagon, Search, X } from "lucide-react";
+import { X } from "lucide-react";
 import {
   Accordion,
   AccordionHeader,
@@ -184,23 +184,6 @@ export function MobileNavDrawer({
               </li>
             </ul>
           </div>
-
-          <footer className="flex items-center justify-center gap-3.5 px-5 py-4 border-t border-line">
-            {[
-              { Icon: Instagram, label: "Instagram" },
-              { Icon: Hexagon, label: "Pinterest" },
-              { Icon: Facebook, label: "Facebook" },
-            ].map(({ Icon, label }) => (
-              <a
-                key={label}
-                href="#"
-                aria-label={label}
-                className="size-9 border border-line rounded-full inline-flex items-center justify-center text-navy hover:bg-navy/5"
-              >
-                <Icon className="size-4" />
-              </a>
-            ))}
-          </footer>
         </Drawer.Popup>
       </Drawer.Portal>
     </Drawer.Root>

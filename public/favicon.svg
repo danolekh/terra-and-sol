@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Terra &amp; Sol">
+  <rect width="64" height="64" rx="14" fill="#14365B"/>
+  <!-- Sol — the sun -->
+  <circle cx="32" cy="26" r="11" fill="#D9B273"/>
+  <g stroke="#D9B273" stroke-width="3" stroke-linecap="round">
+    <line x1="32" y1="5" x2="32" y2="10"/>
+    <line x1="14.5" y1="12.5" x2="18" y2="16"/>
+    <line x1="49.5" y1="12.5" x2="46" y2="16"/>
+  </g>
+  <!-- Terra — the vessel / horizon -->
+  <path d="M13 43 Q32 57 51 43" fill="none" stroke="#C25A2C" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M19 46 Q32 54 45 46" fill="none" stroke="#F4ECD9" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+</svg>

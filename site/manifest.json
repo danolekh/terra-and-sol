@@ -7,6 +7,7 @@
       "slot_id": "home-hero",
       "store": "public",
       "width": 1920,
+      "fit": "cover",
       "alt_text": "A single cobalt-glazed ceramic bowl on a sunlit limestone ledge.",
       "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Wide hero still life: a single cobalt-and-white glazed ceramic bowl resting on a sun-warmed limestone ledge against a whitewashed wall, a long soft afternoon shadow, a sprig of olive beside it. Generous empty space on the left third for overlaid headline text. Landscape orientation."
     },
@@ -14,6 +15,7 @@
       "slot_id": "home-story",
       "store": "public",
       "width": 1440,
+      "fit": "cover",
       "alt_text": "A quiet Mediterranean courtyard at golden hour with handmade ceramics on a wooden table.",
       "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. A quiet Mediterranean courtyard at golden hour — terracotta floor tiles, a weathered wooden table holding a few handmade ceramic pieces, climbing bougainvillea, dappled light through a pergola. Warm and lived-in, no people. Roughly 5:4."
     },
@@ -21,6 +23,7 @@
       "slot_id": "our-story-hero",
       "store": "public",
       "width": 1920,
+      "fit": "cover",
       "alt_text": "An artisan's hands shaping a freshly thrown clay vessel on the wheel.",
       "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Wide editorial banner: an artisan's hands cradling a freshly thrown grey-stoneware vessel on a spinning wheel, water and slip glistening, warm window light, the working pottery studio soft behind. Open space for an overlaid headline. Landscape."
     },
@@ -28,6 +31,7 @@
       "slot_id": "sustainability-hero",
       "store": "public",
       "width": 1920,
+      "fit": "cover",
       "alt_text": "Raw natural materials of the ceramic craft arranged on a linen cloth.",
       "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Wide editorial banner of the craft's raw materials on a sunlit stone surface: a mound of unfired clay, small dishes of mineral glaze powders in earth tones, an olive branch, a coil of natural twine, on a pale linen cloth. Calm and documentary. Landscape."
     },
@@ -35,6 +39,7 @@
       "slot_id": "auth-cover",
       "store": "public",
       "width": 1200,
+      "fit": "cover",
       "alt_text": "Stacked handmade ceramic bowls and a cobalt jug on a whitewashed shelf.",
       "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Tall vertical (portrait) still life for a sign-in side panel: stacked handmade ceramic bowls and a cobalt-glazed jug on a whitewashed shelf, soft side window light and deep gentle shadows, calm negative space toward the top. Portrait orientation."
     },
@@ -42,6 +47,7 @@
       "slot_id": "not-found",
       "store": "public",
       "width": 1440,
+      "fit": "cover",
       "alt_text": "A single empty terracotta bowl tipped on its side on a bare stone floor.",
       "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Quiet, slightly wistful still life: a single empty terracotta bowl tipped on its side on a bare stone floor, one soft long shadow, lots of negative space, muted tones. Landscape."
     },
@@ -49,14 +55,32 @@
       "slot_id": "all",
       "store": "public",
       "width": 1920,
+      "fit": "cover",
       "alt_text": "An abundant calm arrangement of mixed Mediterranean ceramics on a long table.",
       "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Collection hero: an abundant yet calm arrangement of mixed Mediterranean ceramics — bowls, mugs, vases and plates — grouped along a long whitewashed table in warm afternoon light, low three-quarter angle, the left third in soft shadow for white overlay text."
+    },
+    {
+      "slot_id": "artisans-hero",
+      "store": "public",
+      "width": 1920,
+      "fit": "cover",
+      "alt_text": "A group of independent Mediterranean ceramicists' work gathered in a sunlit studio.",
+      "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Wide editorial banner for an artisans directory: a sunlit workshop bench lined with finished handmade ceramic pieces in mixed glazes — bowls, mugs, a tall vase — beside a stack of bisque-ware and a few hand tools, warm window light, the working studio soft behind. Open calmer space on the left for an overlaid headline. Landscape."
+    },
+    {
+      "slot_id": "faq-hero",
+      "store": "public",
+      "width": 1440,
+      "fit": "cover",
+      "alt_text": "A calm flat-lay of a ceramic piece, packing materials and a handwritten note.",
+      "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Quiet documentary flat-lay suggesting care and answers: a single wrapped ceramic mug nested in recycled paper packing inside an open kraft box, a handwritten card and a length of natural twine beside it, on a pale linen surface in soft daylight. Roughly 21:9 letterbox crop, generous negative space."
     },
     {
       "slot_id": "bowls",
       "store": "r2",
       "categorySlug": "bowls",
       "width": 1920,
+      "fit": "cover",
       "alt_text": "A row of hand-thrown ceramic bowls along a sunlit stone shelf.",
       "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Collection hero for bowls: a row of hand-thrown ceramic bowls in cobalt, cream and terracotta glazes nested and lined along a sunlit stone shelf, shallow depth of field, the left margin darker for white overlay text."
     },
@@ -65,6 +89,7 @@
       "store": "r2",
       "categorySlug": "mugs",
       "width": 1920,
+      "fit": "cover",
       "alt_text": "Wood-fired ash-glazed stoneware mugs clustered on a wooden plank by a window.",
       "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Collection hero for mugs: wood-fired ash-glazed stoneware mugs clustered on a rough wooden plank beside a window, warm morning light, the left side calmer and shadowed for white overlay text."
     },
@@ -73,6 +98,7 @@
       "store": "r2",
       "categorySlug": "planters",
       "width": 1920,
+      "fit": "cover",
       "alt_text": "Hand-painted terracotta planters with trailing herbs on a sun-bleached ledge.",
       "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Collection hero for planters: hand-painted terracotta planters with trailing green herbs on a sun-bleached patio ledge among Mediterranean foliage, warm light, calm shadowed left margin for white overlay text."
     },
@@ -81,6 +107,7 @@
       "store": "r2",
       "categorySlug": "plates",
       "width": 1920,
+      "fit": "cover",
       "alt_text": "Hand-painted azulejo-pattern plates fanned on a linen-draped table.",
       "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Collection hero for plates: a stack and a fan of hand-painted azulejo-pattern ceramic plates in cobalt and white on a linen-draped table, soft overhead light, the left margin calmer for white overlay text."
     },
@@ -89,8 +116,117 @@
       "store": "r2",
       "categorySlug": "vases",
       "width": 1920,
+      "fit": "cover",
       "alt_text": "Tall hand-painted majolica vases on a windowsill with the sea behind.",
       "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Collection hero for vases: tall hand-painted majolica and bud vases on a windowsill with a sliver of Mediterranean sea behind, golden-hour light, the lower-left in soft shadow for white overlay text."
+    },
+    {
+      "slot_id": "og-default",
+      "store": "public",
+      "width": 1200,
+      "height": 630,
+      "fit": "cover",
+      "alt_text": "Terra & Sol — a curated arrangement of handmade Mediterranean ceramics.",
+      "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Social share card (1200×630, horizontal): a balanced, gallery-like still life of mixed handmade Mediterranean ceramics — a cobalt-and-white bowl, a stoneware mug and a tall vase — grouped slightly right of center on a warm stucco-white surface with a sprig of olive, soft long shadows, calm negative space. Reads cleanly at small size."
+    },
+    {
+      "slot_id": "og-home",
+      "store": "public",
+      "width": 1200,
+      "height": 630,
+      "fit": "cover",
+      "alt_text": "Handmade Mediterranean ceramics on a sunlit limestone ledge.",
+      "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Social share card (1200×630, horizontal): a single cobalt-and-white glazed ceramic bowl with one companion mug on a sun-warmed limestone ledge against a whitewashed wall, a long soft afternoon shadow and a sprig of olive, generous calm space. Warm and inviting."
+    },
+    {
+      "slot_id": "og-our-story",
+      "store": "public",
+      "width": 1200,
+      "height": 630,
+      "fit": "cover",
+      "alt_text": "An artisan's hands shaping a freshly thrown vessel on the wheel.",
+      "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Social share card (1200×630, horizontal): an artisan's hands cradling a freshly thrown grey-stoneware vessel on a spinning wheel, water and slip glistening, warm window light, the working pottery studio soft behind. Intimate and tactile."
+    },
+    {
+      "slot_id": "og-sustainability",
+      "store": "public",
+      "width": 1200,
+      "height": 630,
+      "fit": "cover",
+      "alt_text": "Raw clay, mineral glazes and an olive branch on linen.",
+      "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Social share card (1200×630, horizontal): the craft's raw materials on a sunlit stone surface — a mound of unfired clay, small dishes of mineral glaze powders in earth tones, an olive branch and a coil of natural twine on pale linen. Calm and documentary."
+    },
+    {
+      "slot_id": "og-faq",
+      "store": "public",
+      "width": 1200,
+      "height": 630,
+      "fit": "cover",
+      "alt_text": "A wrapped ceramic mug in recycled packaging with a handwritten note.",
+      "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Social share card (1200×630, horizontal): a single wrapped ceramic mug nested in recycled paper packing inside an open kraft box, a handwritten card and natural twine beside it, on pale linen in soft daylight. Reassuring and tidy."
+    },
+    {
+      "slot_id": "og-artisans",
+      "store": "public",
+      "width": 1200,
+      "height": 630,
+      "fit": "cover",
+      "alt_text": "Finished handmade ceramics gathered on a sunlit studio bench.",
+      "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Social share card (1200×630, horizontal): finished handmade ceramic pieces in mixed glazes gathered on a sunlit workshop bench beside a few hand tools and bisque-ware, warm window light, the studio soft behind. Suggests many independent makers."
+    },
+    {
+      "slot_id": "og-all",
+      "store": "public",
+      "width": 1200,
+      "height": 630,
+      "fit": "cover",
+      "alt_text": "An abundant calm arrangement of mixed Mediterranean ceramics.",
+      "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Social share card (1200×630, horizontal): an abundant yet calm arrangement of mixed Mediterranean ceramics — bowls, mugs, vases and plates — grouped along a whitewashed table in warm afternoon light, low three-quarter angle."
+    },
+    {
+      "slot_id": "og-collection-bowls",
+      "store": "public",
+      "width": 1200,
+      "height": 630,
+      "fit": "cover",
+      "alt_text": "A row of hand-thrown ceramic bowls on a sunlit stone shelf.",
+      "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Social share card (1200×630, horizontal): a row of hand-thrown ceramic bowls in cobalt, cream and terracotta glazes nested along a sunlit stone shelf, shallow depth of field, warm light."
+    },
+    {
+      "slot_id": "og-collection-mugs",
+      "store": "public",
+      "width": 1200,
+      "height": 630,
+      "fit": "cover",
+      "alt_text": "Ash-glazed stoneware mugs clustered on a wooden plank by a window.",
+      "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Social share card (1200×630, horizontal): wood-fired ash-glazed stoneware mugs clustered on a rough wooden plank beside a window, warm morning light, soft shadows."
+    },
+    {
+      "slot_id": "og-collection-planters",
+      "store": "public",
+      "width": 1200,
+      "height": 630,
+      "fit": "cover",
+      "alt_text": "Hand-painted terracotta planters with trailing herbs on a sunlit ledge.",
+      "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Social share card (1200×630, horizontal): hand-painted terracotta planters with trailing green herbs on a sun-bleached patio ledge among Mediterranean foliage, warm light."
+    },
+    {
+      "slot_id": "og-collection-plates",
+      "store": "public",
+      "width": 1200,
+      "height": 630,
+      "fit": "cover",
+      "alt_text": "Hand-painted azulejo-pattern plates fanned on a linen table.",
+      "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Social share card (1200×630, horizontal): a stack and a fan of hand-painted azulejo-pattern ceramic plates in cobalt and white on a linen-draped table, soft overhead light."
+    },
+    {
+      "slot_id": "og-collection-vases",
+      "store": "public",
+      "width": 1200,
+      "height": 630,
+      "fit": "cover",
+      "alt_text": "Tall hand-painted majolica vases on a windowsill with the sea behind.",
+      "prompt": "Editorial commercial photography. Natural warm Mediterranean light, soft and golden, late afternoon. Muted, earthy palette: warm stucco-white, terracotta, ochre, deep cobalt, olive, soft cream. Shallow depth of field, gentle film grain, no digital over-sharpening. Calm, unhurried composition with generous negative space, never on-grid. Authentic and tactile — visible texture in clay, stone and linen, with small natural imperfections. No text, no watermarks, no logos, no people unless specified. Social share card (1200×630, horizontal): tall hand-painted majolica and bud vases on a windowsill with a sliver of Mediterranean sea behind, golden-hour light."
     }
   ]
 }

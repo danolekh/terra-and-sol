@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { z } from "zod";
 import { AuthPage } from "#/components/auth/auth-page";
 import { getCurrentUser } from "#/lib/auth/server";
+import { buildTitle } from "#/lib/seo";
 
 const searchSchema = z.object({
   mode: z.enum(["signin", "create"]).default("signin").catch("signin"),
@@ -10,6 +11,12 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/sign-in")({
   validateSearch: searchSchema,
+  head: () => ({
+    meta: [
+      { title: buildTitle("Sign In") },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   // Already-authed users get bounced to the redirect target (or home).
   // Done in beforeLoad so we never render the form to a signed-in user.
   beforeLoad: async ({ search }) => {

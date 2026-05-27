@@ -2,6 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { StaticPage } from "#/components/static-page";
 import { getStaticPage } from "#/lib/content/static-pages";
 import { siteImages } from "#/lib/site-images.gen";
+import { seo, ogImage } from "#/lib/seo";
 
 export const Route = createFileRoute("/our-story")({
   loader: () => {
@@ -9,14 +10,13 @@ export const Route = createFileRoute("/our-story")({
     if (!page) throw notFound();
     return page;
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: `${loaderData?.title ?? "Our Story"} — Terra & Sol` },
-      ...(loaderData?.description
-        ? [{ name: "description", content: loaderData.description }]
-        : []),
-    ],
-  }),
+  head: ({ loaderData }) =>
+    seo({
+      title: loaderData?.title ?? "Our Story",
+      description: loaderData?.description,
+      path: "/our-story",
+      image: ogImage("og-our-story"),
+    }),
   component: OurStoryRoute,
 });
 

@@ -2,8 +2,15 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { getCurrentUser } from "#/lib/auth/server";
 import { getOrderForConfirmation } from "#/lib/checkout/server";
 import { ConfirmationView } from "#/components/checkout/confirmation-view";
+import { buildTitle } from "#/lib/seo";
 
 export const Route = createFileRoute("/checkout/confirmation/$orderId")({
+  head: () => ({
+    meta: [
+      { title: buildTitle("Order Confirmation") },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   beforeLoad: async () => {
     const user = await getCurrentUser();
     if (!user) {

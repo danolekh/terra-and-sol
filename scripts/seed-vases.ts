@@ -124,31 +124,80 @@ function assemble(template: string, vars: Record<string, string>): string {
   return result.replaceAll("[STYLE]", STYLE_BLOCK);
 }
 
-function buildSlots(bundle: ImageBundle): ImageSlot[] {
-  const slots: ImageSlot[] = [];
-  const suffix = (color: string | null) => (color ? `-${slugify(color)}` : "");
-  const colorFilter = (color: string | null): Record<string, string> =>
-    color ? { color } : {};
+// Products with a matte/glossy finish axis get images generated per
+// (color × finish). The finish phrase is appended to the assembled prompt so
+// each finish reads correctly; Matte keeps the unsuffixed slot_id (so the
+// already-uploaded matte files still match) while Glossy gets a `-glossy`
+// suffix. See buildSlots below.
+type Finish = { value: string; phrase: string; swatchPhrase: string };
 
-  for (const v of bundle.variants) {
-    slots.push({
-      slot_id: `hero${suffix(v.color)}`,
-      role: "hero",
-      position: 0,
-      filters: colorFilter(v.color),
-      alt_text: v.heroAlt,
-      prompt: assemble(bundle.basePrompt, { VIEW: bundle.views.hero, [bundle.variationKey]: v.baseVariation }),
-    });
+const FINISHES: Finish[] = [
+  {
+    value: "Matte",
+    phrase:
+      "The glaze surface has a soft matte finish — light-absorbing, with no shine or reflection.",
+    swatchPhrase:
+      "The surface reads as a soft matte finish — light-absorbing, with no shine or reflection.",
+  },
+  {
+    value: "Glossy",
+    phrase:
+      "The glaze surface has a bright glossy finish — smooth and reflective, catching and bouncing the light.",
+    swatchPhrase:
+      "The surface reads as a bright glossy finish — smooth and reflective, catching the light.",
+  },
+];
+
+const finishSuffix = (finish: string) =>
+  finish === "Matte" ? "" : `-${slugify(finish)}`;
+
+// `finishes` undefined → original per-color behavior (single pass, no finish
+// filter). When provided, emit hero/detail/swatch for each (color × finish).
+function buildSlots(bundle: ImageBundle, finishes?: Finish[]): ImageSlot[] {
+  const passes: (Finish | null)[] =
+    finishes && finishes.length > 0 ? finishes : [null];
+
+  const colorSuffix = (color: string | null) => (color ? `-${slugify(color)}` : "");
+  const idFor = (base: string, color: string | null, f: Finish | null) =>
+    `${base}${colorSuffix(color)}${f ? finishSuffix(f.value) : ""}`;
+  const filtersFor = (color: string | null, f: Finish | null): Record<string, string> => ({
+    ...(color ? { color } : {}),
+    ...(f ? { finish: f.value } : {}),
+  });
+  const altFor = (alt: string, f: Finish | null) => (f ? `${alt} (${f.value})` : alt);
+  const withClause = (prompt: string, clause: string | null) =>
+    clause ? `${prompt} ${clause}` : prompt;
+
+  const slots: ImageSlot[] = [];
+  for (const f of passes) {
+    for (const v of bundle.variants) {
+      slots.push({
+        slot_id: idFor("hero", v.color, f),
+        role: "hero",
+        position: 0,
+        filters: filtersFor(v.color, f),
+        alt_text: altFor(v.heroAlt, f),
+        prompt: withClause(
+          assemble(bundle.basePrompt, { VIEW: bundle.views.hero, [bundle.variationKey]: v.baseVariation }),
+          f?.phrase ?? null,
+        ),
+      });
+    }
   }
-  for (const v of bundle.variants) {
-    slots.push({
-      slot_id: `detail${suffix(v.color)}`,
-      role: "detail",
-      position: 0,
-      filters: colorFilter(v.color),
-      alt_text: v.detailAlt,
-      prompt: assemble(bundle.basePrompt, { VIEW: bundle.views.detail, [bundle.variationKey]: v.baseVariation }),
-    });
+  for (const f of passes) {
+    for (const v of bundle.variants) {
+      slots.push({
+        slot_id: idFor("detail", v.color, f),
+        role: "detail",
+        position: 0,
+        filters: filtersFor(v.color, f),
+        alt_text: altFor(v.detailAlt, f),
+        prompt: withClause(
+          assemble(bundle.basePrompt, { VIEW: bundle.views.detail, [bundle.variationKey]: v.baseVariation }),
+          f?.phrase ?? null,
+        ),
+      });
+    }
   }
   slots.push({
     slot_id: "lifestyle",
@@ -158,15 +207,20 @@ function buildSlots(bundle: ImageBundle): ImageSlot[] {
     alt_text: bundle.lifestyle.alt,
     prompt: assemble(bundle.lifestyle.prompt, {}),
   });
-  for (const v of bundle.variants) {
-    slots.push({
-      slot_id: `swatch${suffix(v.color)}`,
-      role: "swatch",
-      position: 0,
-      filters: colorFilter(v.color),
-      alt_text: v.swatchAlt,
-      prompt: assemble(bundle.swatchTemplate, { SWATCH_VARIATION: v.swatchVariation }),
-    });
+  for (const f of passes) {
+    for (const v of bundle.variants) {
+      slots.push({
+        slot_id: idFor("swatch", v.color, f),
+        role: "swatch",
+        position: 0,
+        filters: filtersFor(v.color, f),
+        alt_text: altFor(v.swatchAlt, f),
+        prompt: withClause(
+          assemble(bundle.swatchTemplate, { SWATCH_VARIATION: v.swatchVariation }),
+          f?.swatchPhrase ?? null,
+        ),
+      });
+    }
   }
   return slots;
 }
@@ -923,6 +977,11 @@ type ProductDef = {
   imageBundle: ImageBundle;
 };
 
+// A product has a finish axis when its variants carry a `finish` attribute
+// (added by withFinishes). Such products get matte + glossy image slots.
+const hasFinishAxis = (p: ProductDef) =>
+  p.variants.some((v) => v.attributes.finish !== undefined);
+
 const PRODUCTS: ProductDef[] = [
   // -------------------------------------------------------------------------
   // 1. Bulbous Hand-Painted Vase — multi-axis (2 colors x 2 sizes)
@@ -1478,7 +1537,7 @@ async function seed() {
     products: PRODUCTS.map((p) => ({
       slug: slugify(p.name),
       name: p.name,
-      images: buildSlots(p.imageBundle),
+      images: buildSlots(p.imageBundle, hasFinishAxis(p) ? FINISHES : undefined),
     })),
   };
 

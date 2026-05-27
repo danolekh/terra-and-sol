@@ -39,6 +39,10 @@ type SlotDef = {
   store: "public" | "r2";
   categorySlug?: string;
   width?: number;
+  /** Fixed height (px). Set for OG/social cards (1200×630, cropped). */
+  height?: number;
+  /** "cover" crops to width×height; "inside" letterboxes. Ignored without height. */
+  fit?: "cover" | "inside";
   alt: string;
   scene: string;
 };
@@ -151,12 +155,131 @@ const CATEGORY_HEROES: SlotDef[] = [
   },
 ];
 
+// --- Extra page heroes (static → public/site/) -----------------------------
+// Heroes for pages that previously had none. Aspect-preserving (no height).
+const EXTRA_HEROES: SlotDef[] = [
+  {
+    slot_id: "artisans-hero",
+    store: "public",
+    width: 1920,
+    alt: "A group of independent Mediterranean ceramicists' work gathered in a sunlit studio.",
+    scene:
+      "Wide editorial banner for an artisans directory: a sunlit workshop bench lined with finished handmade ceramic pieces in mixed glazes — bowls, mugs, a tall vase — beside a stack of bisque-ware and a few hand tools, warm window light, the working studio soft behind. Open calmer space on the left for an overlaid headline. Landscape.",
+  },
+  {
+    slot_id: "faq-hero",
+    store: "public",
+    width: 1440,
+    alt: "A calm flat-lay of a ceramic piece, packing materials and a handwritten note.",
+    scene:
+      "Quiet documentary flat-lay suggesting care and answers: a single wrapped ceramic mug nested in recycled paper packing inside an open kraft box, a handwritten card and a length of natural twine beside it, on a pale linen surface in soft daylight. Roughly 21:9 letterbox crop, generous negative space.",
+  },
+];
+
+// --- OG / social share cards (static → public/site/, cropped to 1200×630) ---
+// One per landing page + per collection, plus a sitewide default. No text or
+// logo (social platforms overlay those). Centered, legible at thumbnail size.
+const OG: Omit<SlotDef, "slot_id" | "scene" | "alt"> = {
+  store: "public",
+  width: 1200,
+  height: 630,
+  fit: "cover",
+};
+const OG_IMAGES: SlotDef[] = [
+  {
+    ...OG,
+    slot_id: "og-default",
+    alt: "Terra & Sol — a curated arrangement of handmade Mediterranean ceramics.",
+    scene:
+      "Social share card (1200×630, horizontal): a balanced, gallery-like still life of mixed handmade Mediterranean ceramics — a cobalt-and-white bowl, a stoneware mug and a tall vase — grouped slightly right of center on a warm stucco-white surface with a sprig of olive, soft long shadows, calm negative space. Reads cleanly at small size.",
+  },
+  {
+    ...OG,
+    slot_id: "og-home",
+    alt: "Handmade Mediterranean ceramics on a sunlit limestone ledge.",
+    scene:
+      "Social share card (1200×630, horizontal): a single cobalt-and-white glazed ceramic bowl with one companion mug on a sun-warmed limestone ledge against a whitewashed wall, a long soft afternoon shadow and a sprig of olive, generous calm space. Warm and inviting.",
+  },
+  {
+    ...OG,
+    slot_id: "og-our-story",
+    alt: "An artisan's hands shaping a freshly thrown vessel on the wheel.",
+    scene:
+      "Social share card (1200×630, horizontal): an artisan's hands cradling a freshly thrown grey-stoneware vessel on a spinning wheel, water and slip glistening, warm window light, the working pottery studio soft behind. Intimate and tactile.",
+  },
+  {
+    ...OG,
+    slot_id: "og-sustainability",
+    alt: "Raw clay, mineral glazes and an olive branch on linen.",
+    scene:
+      "Social share card (1200×630, horizontal): the craft's raw materials on a sunlit stone surface — a mound of unfired clay, small dishes of mineral glaze powders in earth tones, an olive branch and a coil of natural twine on pale linen. Calm and documentary.",
+  },
+  {
+    ...OG,
+    slot_id: "og-faq",
+    alt: "A wrapped ceramic mug in recycled packaging with a handwritten note.",
+    scene:
+      "Social share card (1200×630, horizontal): a single wrapped ceramic mug nested in recycled paper packing inside an open kraft box, a handwritten card and natural twine beside it, on pale linen in soft daylight. Reassuring and tidy.",
+  },
+  {
+    ...OG,
+    slot_id: "og-artisans",
+    alt: "Finished handmade ceramics gathered on a sunlit studio bench.",
+    scene:
+      "Social share card (1200×630, horizontal): finished handmade ceramic pieces in mixed glazes gathered on a sunlit workshop bench beside a few hand tools and bisque-ware, warm window light, the studio soft behind. Suggests many independent makers.",
+  },
+  {
+    ...OG,
+    slot_id: "og-all",
+    alt: "An abundant calm arrangement of mixed Mediterranean ceramics.",
+    scene:
+      "Social share card (1200×630, horizontal): an abundant yet calm arrangement of mixed Mediterranean ceramics — bowls, mugs, vases and plates — grouped along a whitewashed table in warm afternoon light, low three-quarter angle.",
+  },
+  {
+    ...OG,
+    slot_id: "og-collection-bowls",
+    alt: "A row of hand-thrown ceramic bowls on a sunlit stone shelf.",
+    scene:
+      "Social share card (1200×630, horizontal): a row of hand-thrown ceramic bowls in cobalt, cream and terracotta glazes nested along a sunlit stone shelf, shallow depth of field, warm light.",
+  },
+  {
+    ...OG,
+    slot_id: "og-collection-mugs",
+    alt: "Ash-glazed stoneware mugs clustered on a wooden plank by a window.",
+    scene:
+      "Social share card (1200×630, horizontal): wood-fired ash-glazed stoneware mugs clustered on a rough wooden plank beside a window, warm morning light, soft shadows.",
+  },
+  {
+    ...OG,
+    slot_id: "og-collection-planters",
+    alt: "Hand-painted terracotta planters with trailing herbs on a sunlit ledge.",
+    scene:
+      "Social share card (1200×630, horizontal): hand-painted terracotta planters with trailing green herbs on a sun-bleached patio ledge among Mediterranean foliage, warm light.",
+  },
+  {
+    ...OG,
+    slot_id: "og-collection-plates",
+    alt: "Hand-painted azulejo-pattern plates fanned on a linen table.",
+    scene:
+      "Social share card (1200×630, horizontal): a stack and a fan of hand-painted azulejo-pattern ceramic plates in cobalt and white on a linen-draped table, soft overhead light.",
+  },
+  {
+    ...OG,
+    slot_id: "og-collection-vases",
+    alt: "Tall hand-painted majolica vases on a windowsill with the sea behind.",
+    scene:
+      "Social share card (1200×630, horizontal): tall hand-painted majolica and bud vases on a windowsill with a sliver of Mediterranean sea behind, golden-hour light.",
+  },
+];
+
 function toSlot(d: SlotDef): SiteImageSlot {
   return {
     slot_id: d.slot_id,
     store: d.store,
     categorySlug: d.categorySlug,
     width: d.width ?? 1920,
+    height: d.height,
+    fit: d.fit ?? "cover",
     alt_text: d.alt,
     prompt: assemble(d.scene),
   };
@@ -166,7 +289,9 @@ const manifest: SiteManifest = {
   subject_type: "site",
   ai_model_default: "chatgpt-image",
   ai_seed_default: null,
-  images: [...STATIC, ...CATEGORY_HEROES].map(toSlot),
+  images: [...STATIC, ...EXTRA_HEROES, ...CATEGORY_HEROES, ...OG_IMAGES].map(
+    toSlot,
+  ),
 };
 
 const path = writeSiteManifest(manifest);

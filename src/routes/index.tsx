@@ -8,12 +8,19 @@ import {
 import { SiteImage } from "#/components/ui/site-image";
 import { ProductCard, type ProductCardData } from "#/components/collection/product-card";
 import { getCategoryData } from "#/lib/loaders";
+import { seo, ogImage } from "#/lib/seo";
 
 export const Route = createFileRoute("/")({
   loader: async () => {
     const category = await getCategoryData({ data: { slug: "all" } });
     return { products: category?.products ?? [] };
   },
+  head: () =>
+    seo({
+      title: "Handmade Mediterranean Ceramics",
+      path: "/",
+      image: ogImage("og-home"),
+    }),
   component: Home,
 });
 

@@ -5,7 +5,8 @@ import {
   Link,
   notFound,
 } from "@tanstack/react-router";
-import { Heart, ArrowRight } from "lucide-react";
+import { Heart } from "lucide-react";
+import { seo } from "#/lib/seo";
 import { Button } from "#/components/ui/button";
 import { Stars } from "#/components/ui/stars";
 import { Stepper } from "#/components/ui/stepper";
@@ -99,30 +100,36 @@ export const Route = createFileRoute("/product/$slug/$sku")({
   },
   head: ({ params, loaderData }) => {
     if (!loaderData) return {};
-    // We know the active variant from the URL — preload only its hero at
-    // high priority. No need for the "all heroes" preload list any more;
-    // each variant has its own prerendered HTML so the image we paint is
-    // already the right one.
+    const { product } = loaderData;
+    // We know the active variant from the URL — preload only its hero at high
+    // priority, and reuse it as the social share image.
     const variant =
-      findVariantBySku(loaderData.product.variants, params.sku) ??
-      loaderData.product.frontVariant;
+      findVariantBySku(product.variants, params.sku) ?? product.frontVariant;
     const main = pickImage(
-      loaderData.product.images,
+      product.images,
       "hero",
       attrsToRecord(variant.attributes),
     );
-    if (!main?.srcSet) return {};
-    return {
-      links: [
-        {
-          rel: "preload",
-          as: "image",
-          imagesrcset: main.srcSet,
-          imagesizes: PDP_MAIN_SIZES,
-          fetchpriority: "high",
-        },
-      ],
-    };
+    const artisanBit = product.artisan ? ` by ${product.artisan.name}` : "";
+    const base = seo({
+      title: product.name,
+      description: `${product.name} — handmade ${product.category.name.toLowerCase()}${artisanBit} from Terra & Sol's Mediterranean collection.`,
+      path: `/product/${params.slug}/${params.sku}`,
+      type: "product",
+      image: main?.src ? { url: main.src, alt: main.alt ?? product.name } : undefined,
+    });
+    const preload = main?.srcSet
+      ? [
+          {
+            rel: "preload",
+            as: "image",
+            imagesrcset: main.srcSet,
+            imagesizes: PDP_MAIN_SIZES,
+            fetchpriority: "high",
+          },
+        ]
+      : [];
+    return { meta: base.meta, links: [...base.links, ...preload] };
   },
   component: PdpPage,
 });
@@ -494,10 +501,6 @@ function PdpPage() {
               </div>
             </div>
 
-            {/* Artisan card — real data when joined, placeholder otherwise */}
-            <ArtisanCard product={product} />
-
-
             <Accordion defaultValue={["details"]} className="mt-6">
               <AccordionItem value="details">
                 <AccordionHeader>
@@ -558,9 +561,6 @@ function PdpPage() {
               three hours: throwing, drying, painting, glazing, two firings.
               The cobalt is mixed by hand.
             </p>
-            <span className="text-[11px] tracking-[0.16em] uppercase text-gold-soft font-bold inline-flex gap-2 items-center cursor-pointer">
-              Visit the Atelier <ArrowRight className="size-3.5" />
-            </span>
           </div>
         </div>
       </section>
@@ -586,9 +586,14 @@ function PdpPage() {
                   Complete the table.
                 </h2>
               </div>
-              <a className="text-[11px] tracking-[0.16em] uppercase font-bold text-terra cursor-pointer">
+              <Link
+                to="/collection/$slug"
+                params={{ slug: product.category.slug }}
+                search={{ sort: "featured" }}
+                className="text-[11px] tracking-[0.16em] uppercase font-bold text-terra cursor-pointer"
+              >
                 Shop all {product.category.name} →
-              </a>
+              </Link>
             </div>
             <div className="grid grid-cols-4 gap-6 max-lg:grid-cols-2 max-lg:gap-5 max-sm:gap-3.5">
               {pairings.map((p) => (
@@ -654,79 +659,6 @@ function OrderWithin() {
       Order within{" "}
       <strong className="text-navy">{text ?? "tonight"}</strong> for dispatch
       tomorrow.
-    </div>
-  );
-}
-
-type PdpProduct = ReturnType<typeof Route.useLoaderData>["product"];
-
-function ArtisanCard({ product }: { product: PdpProduct }) {
-  const a = product.artisan;
-  if (a) {
-    return (
-      <Link
-        to="/artisans/$slug"
-        params={{ slug: a.slug }}
-        className="block grid grid-cols-[64px_1fr] gap-4 items-center p-4.5 bg-paper border border-line hover:border-navy transition-colors"
-      >
-        <div className="size-16 relative bg-cream-warm overflow-hidden">
-          {a.portrait ? (
-            <img
-              src={a.portrait.src}
-              srcSet={a.portrait.srcSet || undefined}
-              sizes="64px"
-              alt={a.portrait.alt || `Portrait of ${a.name}`}
-              loading="lazy"
-              decoding="async"
-              style={{
-                backgroundImage: a.portrait.blurDataUri
-                  ? `url(${a.portrait.blurDataUri})`
-                  : undefined,
-                backgroundColor: a.portrait.dominantColorHex ?? undefined,
-                backgroundSize: "cover",
-              }}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center text-[10px] tracking-[0.12em] uppercase text-ink-soft/70">
-              {a.name.split(" ")[0]}
-            </div>
-          )}
-        </div>
-        <div>
-          <div className="text-[10.5px] text-terra font-bold tracking-[0.16em] uppercase mb-0.5">
-            Made by hand
-          </div>
-          <div className="font-display text-[20px] text-navy leading-tight">
-            {a.name}
-          </div>
-          <div className="text-[12px] text-ink-soft mt-0.5">
-            {a.craft}
-            {(a.city || a.countryName) &&
-              ` · ${[a.city, a.countryName].filter(Boolean).join(", ")}`}
-          </div>
-        </div>
-      </Link>
-    );
-  }
-
-  // Fallback placeholder — until this product gets attached to an artisan.
-  return (
-    <div className="grid grid-cols-[64px_1fr] gap-4 items-center p-4.5 bg-paper border border-line">
-      <div className="size-16 relative bg-cream-warm overflow-hidden flex items-center justify-center text-[10px] tracking-[0.12em] uppercase text-ink-soft/70">
-        {PLACEHOLDER.artisanName.split(" ")[0]}
-      </div>
-      <div>
-        <div className="text-[10.5px] text-terra font-bold tracking-[0.16em] uppercase mb-0.5">
-          Made by hand
-        </div>
-        <div className="font-display text-[20px] text-navy leading-tight">
-          {PLACEHOLDER.artisanName}
-        </div>
-        <div className="text-[12px] text-ink-soft mt-0.5">
-          {PLACEHOLDER.artisanCraft} · {PLACEHOLDER.artisanLocation}
-        </div>
-      </div>
     </div>
   );
 }

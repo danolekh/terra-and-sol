@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { StaticPage } from "#/components/static-page";
 import { getStaticPage } from "#/lib/content/static-pages";
+import { seo } from "#/lib/seo";
 
 export const Route = createFileRoute("/terms")({
   loader: () => {
@@ -8,14 +9,12 @@ export const Route = createFileRoute("/terms")({
     if (!page) throw notFound();
     return page;
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: `${loaderData?.title ?? "Terms & Conditions"} — Terra & Sol` },
-      ...(loaderData?.description
-        ? [{ name: "description", content: loaderData.description }]
-        : []),
-    ],
-  }),
+  head: ({ loaderData }) =>
+    seo({
+      title: loaderData?.title ?? "Terms & Conditions",
+      description: loaderData?.description,
+      path: "/terms",
+    }),
   component: TermsRoute,
 });
 

@@ -31,17 +31,34 @@ export type SiteImageMeta = {
   alt: string;
 };
 
-/** Encode a staged source image to a capped-width webp in public/site/. */
+/**
+ * Encode a staged source image to a webp in public/site/.
+ *
+ * Default: cap to `width`, preserving aspect ratio (page chrome / heroes).
+ * When `opts.height` is given: produce exactly `width × height` — `fit:"cover"`
+ * crops to fill (OG/social cards), `fit:"inside"` letterboxes within.
+ */
 export async function optimizeToPublic(
   slotId: string,
   width: number,
   alt: string,
   sourcePath: string,
+  opts?: { height?: number; fit?: "cover" | "inside" },
 ): Promise<SiteImageMeta> {
-  const webp = await sharp(readFileSync(sourcePath))
-    .resize(width, undefined, { withoutEnlargement: true })
-    .webp({ quality: WEBP_QUALITY })
-    .toBuffer();
+  const pipeline = sharp(readFileSync(sourcePath));
+  if (opts?.height) {
+    const fit = opts.fit ?? "cover";
+    pipeline.resize(
+      width,
+      opts.height,
+      fit === "cover"
+        ? { fit: "cover", position: "attention" }
+        : { fit: "inside", withoutEnlargement: true },
+    );
+  } else {
+    pipeline.resize(width, undefined, { withoutEnlargement: true });
+  }
+  const webp = await pipeline.webp({ quality: WEBP_QUALITY }).toBuffer();
   mkdirSync(PUBLIC_SITE_DIR, { recursive: true });
   writeFileSync(join(PUBLIC_SITE_DIR, `${slotId}.webp`), webp);
   const probed = await probeImage(webp);
@@ -114,8 +131,9 @@ export async function ingestStaticSlot(
   alt: string,
   sourcePath: string,
   ext: string,
+  opts?: { height?: number; fit?: "cover" | "inside" },
 ): Promise<SiteImageMeta> {
-  const meta = await optimizeToPublic(slotId, width, alt, sourcePath);
+  const meta = await optimizeToPublic(slotId, width, alt, sourcePath, opts);
   const stem = sourcePath.slice(0, sourcePath.length - ext.length);
   renameSync(sourcePath, `${stem}.uploaded${ext}`);
   await regenerateGenMap();

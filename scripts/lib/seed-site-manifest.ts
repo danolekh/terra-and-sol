@@ -29,6 +29,14 @@ const siteImageSlotSchema = z
     categorySlug: z.string().optional(),
     /** Cap width (px) for the optimized output / largest variant. */
     width: z.number().int().positive().default(1920),
+    /**
+     * Optional fixed height (px). When set, the output is cropped to exactly
+     * width × height (used for OG/social cards at 1200×630). When omitted, the
+     * image keeps its aspect ratio, capped at `width`.
+     */
+    height: z.number().int().positive().optional(),
+    /** Resize strategy when `height` is set. "cover" crops; "inside" letterboxes. */
+    fit: z.enum(["cover", "inside"]).default("cover"),
     alt_text: z.string().min(1),
     prompt: z.string().min(1),
   })

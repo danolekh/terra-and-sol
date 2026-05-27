@@ -13,6 +13,7 @@ import { getFavorites } from "#/lib/favorites/server";
 import { getMyAddresses } from "#/lib/addresses/server";
 import { getMyEmailPrefs } from "#/lib/email-prefs/server";
 import { parsePrice } from "#/lib/format";
+import { buildTitle } from "#/lib/seo";
 
 const searchSchema = z.object({
   section: z
@@ -23,6 +24,12 @@ const searchSchema = z.object({
 
 export const Route = createFileRoute("/account")({
   validateSearch: searchSchema,
+  head: () => ({
+    meta: [
+      { title: buildTitle("Your Atelier") },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   // Server-side guard so an unsigned visitor never sees the layout.
   beforeLoad: async () => {
     const user = await getCurrentUser();

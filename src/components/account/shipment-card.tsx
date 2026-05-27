@@ -1,4 +1,3 @@
-import { ArrowRight } from "lucide-react";
 import type { OrderSummary } from "#/lib/orders/server";
 import { StatusPill } from "./status-pill";
 
@@ -31,12 +30,6 @@ export function ShipmentCard({ order }: { order: OrderSummary }) {
             ? `Placed ${new Date(order.placedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`
             : `Placed ${new Date(order.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`}
         </div>
-        <a
-          href="#"
-          className="mt-1.5 inline-flex items-center gap-2 font-semibold text-[11px] uppercase tracking-[0.16em] text-terra"
-        >
-          Track shipment <ArrowRight className="size-3" aria-hidden />
-        </a>
       </div>
     </div>
   );

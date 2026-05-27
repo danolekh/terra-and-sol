@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 import { CollectionListing } from "#/components/collection/collection-listing";
 import { getCollectionPageData } from "#/lib/loaders";
+import { seo, ogImage } from "#/lib/seo";
 import {
   collectionPageSearchSchema,
   type CollectionPageSearch,
@@ -48,20 +49,30 @@ export const Route = createFileRoute("/collection/$slug")({
     if (!category) throw notFound();
     return category;
   },
-  head: ({ loaderData }) => {
+  head: ({ loaderData, params }) => {
+    const name = loaderData?.name ?? "Collection";
+    const hero = loaderData?.hero;
+    const base = seo({
+      title: name,
+      description: `Shop the ${name} collection at Terra & Sol — handmade Mediterranean ceramics from independent artisans.`,
+      path: `/collection/${params.slug}`,
+      image: hero?.src
+        ? { url: hero.src, width: hero.width, height: hero.height, alt: hero.alt }
+        : ogImage(`og-collection-${params.slug}`),
+    });
     const first = loaderData?.products[0]?.card;
-    if (!first?.srcSet) return {};
-    return {
-      links: [
-        {
-          rel: "preload",
-          as: "image",
-          imagesrcset: first.srcSet,
-          imagesizes: CARD_SIZES_ATTR,
-          fetchpriority: "high",
-        },
-      ],
-    };
+    const preload = first?.srcSet
+      ? [
+          {
+            rel: "preload",
+            as: "image",
+            imagesrcset: first.srcSet,
+            imagesizes: CARD_SIZES_ATTR,
+            fetchpriority: "high",
+          },
+        ]
+      : [];
+    return { meta: base.meta, links: [...base.links, ...preload] };
   },
 });
 

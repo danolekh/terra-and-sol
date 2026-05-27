@@ -1,6 +1,8 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { StaticPage } from "#/components/static-page";
 import { getStaticPage } from "#/lib/content/static-pages";
+import { siteImages } from "#/lib/site-images.gen";
+import { seo, ogImage } from "#/lib/seo";
 
 export const Route = createFileRoute("/faq")({
   loader: () => {
@@ -8,18 +10,17 @@ export const Route = createFileRoute("/faq")({
     if (!page) throw notFound();
     return page;
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: `${loaderData?.title ?? "FAQ"} — Terra & Sol` },
-      ...(loaderData?.description
-        ? [{ name: "description", content: loaderData.description }]
-        : []),
-    ],
-  }),
+  head: ({ loaderData }) =>
+    seo({
+      title: loaderData?.title ?? "FAQ",
+      description: loaderData?.description,
+      path: "/faq",
+      image: ogImage("og-faq"),
+    }),
   component: FaqRoute,
 });
 
 function FaqRoute() {
   const page = Route.useLoaderData();
-  return <StaticPage {...page} />;
+  return <StaticPage {...page} heroImage={siteImages["faq-hero"]} />;
 }

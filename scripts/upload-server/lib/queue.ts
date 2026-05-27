@@ -394,6 +394,7 @@ class Queue {
               slot.alt_text,
               source.path,
               source.ext,
+              { height: slot.height, fit: slot.fit },
             );
           } else {
             await ingestOneCategory({
@@ -523,6 +524,7 @@ class Queue {
             slot.alt_text,
             filePath,
             ext,
+            { height: slot.height, fit: slot.fit },
           );
         } else {
           const r = await ingestOneCategory({

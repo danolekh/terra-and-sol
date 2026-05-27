@@ -8,6 +8,7 @@ import {
 import { CollectionListing } from "#/components/collection/collection-listing";
 import { siteImages } from "#/lib/site-images.gen";
 import { getCollectionPageData } from "#/lib/loaders";
+import { seo, ogImage } from "#/lib/seo";
 import {
   collectionPageSearchSchema,
   type CollectionPageSearch,
@@ -55,19 +56,26 @@ export const Route = createFileRoute("/collection/all")({
     );
   },
   head: ({ loaderData }) => {
+    const base = seo({
+      title: loaderData?.name ?? "All Pieces",
+      description:
+        "Browse the full Terra & Sol collection — handmade Mediterranean ceramics from independent artisans, delivered with speed.",
+      path: "/collection/all",
+      image: ogImage("og-all"),
+    });
     const first = loaderData?.products[0]?.card;
-    if (!first?.srcSet) return {};
-    return {
-      links: [
-        {
-          rel: "preload",
-          as: "image",
-          imagesrcset: first.srcSet,
-          imagesizes: CARD_SIZES_ATTR,
-          fetchpriority: "high",
-        },
-      ],
-    };
+    const preload = first?.srcSet
+      ? [
+          {
+            rel: "preload",
+            as: "image",
+            imagesrcset: first.srcSet,
+            imagesizes: CARD_SIZES_ATTR,
+            fetchpriority: "high",
+          },
+        ]
+      : [];
+    return { meta: base.meta, links: [...base.links, ...preload] };
   },
   component: CollectionAllPage,
 });

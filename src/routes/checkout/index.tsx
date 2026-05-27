@@ -4,8 +4,15 @@ import { getCart } from "#/lib/cart/server";
 import { getMyAddresses } from "#/lib/addresses/server";
 import { isMockMode } from "#/lib/checkout/server";
 import { CheckoutPage } from "#/components/checkout/checkout-page";
+import { buildTitle } from "#/lib/seo";
 
 export const Route = createFileRoute("/checkout/")({
+  head: () => ({
+    meta: [
+      { title: buildTitle("Checkout") },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   beforeLoad: async () => {
     const user = await getCurrentUser();
     if (!user) {

@@ -223,19 +223,19 @@ export function FormPanel({
         {mode === "create" && (
           <p className="mt-6 text-[11px] leading-relaxed text-ink-soft">
             By creating an account you agree to our{" "}
-            <a
-              href="#"
+            <Link
+              to="/terms"
               className="text-navy underline underline-offset-[3px]"
             >
               Terms
-            </a>{" "}
+            </Link>{" "}
             and{" "}
-            <a
-              href="#"
+            <Link
+              to="/privacy"
               className="text-navy underline underline-offset-[3px]"
             >
               Privacy Policy
-            </a>
+            </Link>
             . We will never sell your email, period.
           </p>
         )}

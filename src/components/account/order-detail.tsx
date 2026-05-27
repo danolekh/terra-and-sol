@@ -56,15 +56,6 @@ export function OrderDetail({ order }: { order: OrderSummary }) {
           <StubButton variant="ghost">Request a return</StubButton>
           <div className="mt-2 border-t border-line pt-4 text-[11px] leading-relaxed text-ink-soft">
             Shipped via <strong className="text-navy">CTT Expresso</strong>.
-            <br />
-            Questions?{" "}
-            <a
-              href="#"
-              className="text-navy underline underline-offset-[3px]"
-            >
-              Write to concierge
-            </a>
-            .
           </div>
         </aside>
       </div>
