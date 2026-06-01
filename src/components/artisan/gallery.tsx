@@ -1,6 +1,5 @@
-import * as React from "react";
 import type { ArtisanImage } from "#/lib/loaders";
-import { ImageLightbox } from "#/components/ui/image-lightbox";
+import { PhotoProvider, PhotoView } from "react-photo-view";
 import { cn } from "#/lib/utils";
 
 // Bento layout for exactly 4 editorial gallery shots. If fewer arrive,
@@ -21,7 +20,6 @@ const BENTO_CELLS = [
 ];
 
 export function ArtisanGallery({ gallery }: { gallery: ArtisanImage[] }) {
-  const [openIndex, setOpenIndex] = React.useState<number | null>(null);
   if (gallery.length === 0) return null;
 
   const bento = gallery.slice(0, 4);
@@ -35,77 +33,78 @@ export function ArtisanGallery({ gallery }: { gallery: ArtisanImage[] }) {
           From the atelier.
         </h2>
 
-        <div className="grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-md:grid-cols-1">
-          {bento.map((img, i) => (
-            <GalleryTile
-              key={img.id}
-              img={img}
-              onClick={() => setOpenIndex(i)}
-              className={BENTO_CELLS[i]}
-            />
-          ))}
-        </div>
-
-        {overflow.length > 0 && (
-          <div className="mt-4 grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-md:grid-cols-1">
-            {overflow.map((img, i) => (
-              <GalleryTile
-                key={img.id}
-                img={img}
-                onClick={() => setOpenIndex(4 + i)}
-                className="aspect-square"
-              />
+        <PhotoProvider maskOpacity={0.85}>
+          <div className="grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-md:grid-cols-1">
+            {bento.map((img, i) => (
+              <GalleryTile key={img.id} img={img} className={BENTO_CELLS[i]} />
             ))}
           </div>
-        )}
-      </div>
 
-      <ImageLightbox
-        images={gallery}
-        index={openIndex}
-        onIndexChange={setOpenIndex}
-      />
+          {overflow.length > 0 && (
+            <div className="mt-4 grid grid-cols-3 gap-4 max-lg:grid-cols-2 max-md:grid-cols-1">
+              {overflow.map((img) => (
+                <GalleryTile key={img.id} img={img} className="aspect-square" />
+              ))}
+            </div>
+          )}
+        </PhotoProvider>
+      </div>
     </section>
   );
 }
 
 function GalleryTile({
   img,
-  onClick,
   className,
 }: {
   img: ArtisanImage;
-  onClick: () => void;
   className?: string;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={img.alt || "Open image preview"}
-      className={cn(
-        "relative block overflow-hidden bg-cream-warm card-hover cursor-pointer border-0 p-0",
-        className,
-      )}
+    <PhotoView
+      src={img.src}
+      width={img.width}
+      height={img.height}
+      overlay={img.caption ? <LightboxCaption text={img.caption} /> : undefined}
     >
-      <img
-        src={img.src}
-        srcSet={img.srcSet || undefined}
-        sizes="(max-width: 768px) 100vw, 50vw"
-        width={img.width}
-        height={img.height}
-        alt={img.alt}
-        loading="lazy"
-        decoding="async"
-        style={{
-          backgroundImage: img.blurDataUri
-            ? `url(${img.blurDataUri})`
-            : undefined,
-          backgroundColor: img.dominantColorHex ?? undefined,
-          backgroundSize: "cover",
-        }}
-        className="h-full w-full object-cover"
-      />
-    </button>
+      <button
+        type="button"
+        aria-label={img.alt || "Open image preview"}
+        className={cn(
+          "relative block overflow-hidden bg-cream-warm card-hover cursor-pointer border-0 p-0",
+          className,
+        )}
+      >
+        <img
+          src={img.src}
+          srcSet={img.srcSet || undefined}
+          sizes="(max-width: 768px) 100vw, 50vw"
+          width={img.width}
+          height={img.height}
+          alt={img.alt}
+          loading="lazy"
+          decoding="async"
+          style={{
+            backgroundImage: img.blurDataUri
+              ? `url(${img.blurDataUri})`
+              : undefined,
+            backgroundColor: img.dominantColorHex ?? undefined,
+            backgroundSize: "cover",
+          }}
+          className="h-full w-full object-cover"
+        />
+      </button>
+    </PhotoView>
+  );
+}
+
+/** Caption rendered over the image inside the react-photo-view viewer. */
+export function LightboxCaption({ text }: { text: string }) {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-6 pb-8">
+      <span className="max-w-[60ch] text-center font-mono text-[12px] tracking-[0.08em] text-cream/80">
+        {text}
+      </span>
+    </div>
   );
 }

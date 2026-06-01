@@ -1,0 +1,2 @@
+PRAGMA defer_foreign_keys=TRUE;
+INSERT INTO "addresses" VALUES('9f6947c9-0f38-41ba-bc62-02f9ba72f9e5','b435a837-7859-4172-99e2-cf932753e26f','Home','Danya Olekh','asdasda','sdasdasdas','dasdasdasdas','dasdasd','dasdasdasdasdas','DS','+380 50 915 6623',1,1779522646,1779522646);

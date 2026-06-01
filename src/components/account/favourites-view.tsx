@@ -4,8 +4,15 @@ import { useFavoriteIds } from "#/lib/favorites/store";
 import { SectionHeading } from "./section-heading";
 import { FavCard } from "./fav-card";
 import { parsePrice } from "#/lib/format";
+import { Select, type SelectItem } from "#/components/ui/select";
 
 type Sort = "recent" | "price-asc" | "price-desc";
+
+const SORTS: SelectItem<Sort>[] = [
+  { value: "recent", label: "Recently saved" },
+  { value: "price-asc", label: "Price · low to high" },
+  { value: "price-desc", label: "Price · high to low" },
+];
 
 export function FavouritesView({
   favourites,
@@ -57,15 +64,13 @@ export function FavouritesView({
             <span className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-ink-soft">
               Sort
             </span>
-            <select
+            <Select
               value={sort}
-              onChange={(e) => setSort(e.target.value as Sort)}
-              className="border border-line bg-transparent px-3 py-2 font-sans text-[12px] text-navy cursor-pointer"
-            >
-              <option value="recent">Recently saved</option>
-              <option value="price-asc">Price · low to high</option>
-              <option value="price-desc">Price · high to low</option>
-            </select>
+              onValueChange={setSort}
+              items={SORTS}
+              ariaLabel="Sort favourites"
+              triggerClassName="border border-line px-3 py-2 font-sans text-[12px] text-navy"
+            />
           </div>
         </div>
       )}

@@ -63,7 +63,6 @@ const PDP_MAIN_SIZES = "(max-width: 1024px) 100vw, 720px";
 // these fields exist yet. They are visual placeholders. Reviews and rating
 // aggregates are real (see product.ratingAggregate / product.reviews).
 const PLACEHOLDER = {
-  edition: "Edition of 24",
   artisanNumber: 14,
   artisanName: "Maria Ferreira",
   artisanCraft: "Fourth-generation azulejo painter",
@@ -259,13 +258,11 @@ function PdpPage() {
     [product.images, selectedAttributes],
   );
 
+  // Mirrors the gallery carousel's active slide so the sticky buy bar shows
+  // the image the shopper is currently viewing. The gallery resets to 0 on
+  // its own when the visible image set changes, reporting it back here.
   const [activeImage, setActiveImage] = React.useState(0);
   const [quantity, setQuantity] = React.useState(1);
-
-  const firstVisibleId = visibleImages[0]?.id;
-  React.useEffect(() => {
-    setActiveImage(0);
-  }, [visibleImages.length, firstVisibleId]);
 
   const handleHoverValue = React.useCallback(
     (name: string, value: string) => {
@@ -390,14 +387,12 @@ function PdpPage() {
         <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-16 items-start max-lg:gap-9 max-md:grid-cols-1 max-md:gap-7">
           <PdpGallery
             images={visibleImages}
-            activeIndex={activeImage}
-            onSelect={setActiveImage}
-            editionLabel={PLACEHOLDER.edition}
+            onActiveIndexChange={setActiveImage}
           />
 
           <div className="sticky top-7 max-md:static max-md:max-w-[640px]">
             <div className="eyebrow mb-3">
-              {PLACEHOLDER.edition} · Artisan №{PLACEHOLDER.artisanNumber}
+              Artisan №{PLACEHOLDER.artisanNumber}
             </div>
             <h1 className="font-display text-navy text-[52px] leading-[1.02] tracking-[-0.015em] mb-3 max-lg:text-[40px] max-sm:text-[32px]">
               {product.name}

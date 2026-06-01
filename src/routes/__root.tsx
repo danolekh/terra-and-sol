@@ -10,6 +10,7 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 
 import appCss from "../styles.css?url";
+import photoViewCss from "react-photo-view/dist/react-photo-view.css?url";
 import { Header } from "#/components/header";
 import { SiteImage } from "#/components/ui/site-image";
 import { SiteFooter } from "#/components/footer";
@@ -53,6 +54,7 @@ export const Route = createRootRoute({
       ],
       links: [
         { rel: "stylesheet", href: appCss },
+        { rel: "stylesheet", href: photoViewCss },
         { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
         {
           rel: "alternate icon",

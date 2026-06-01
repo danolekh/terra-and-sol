@@ -34,7 +34,9 @@
     "ingest:site": "tsx scripts/ingest-site.ts",
     "generate:images": "tsx scripts/generate-images.ts",
     "upload:dev": "tsx scripts/upload-server/index.ts",
-    "upload:backfill": "tsx scripts/upload-server/backfill.ts"
+    "upload:backfill": "tsx scripts/upload-server/backfill.ts",
+    "sync:media": "tsx scripts/sync-minio-to-r2.ts",
+    "verify:sync": "tsx scripts/verify-sync.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
@@ -58,6 +60,7 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-markdown": "^9.0.1",
+    "react-photo-view": "^1.2.7",
     "remark-gfm": "^4.0.0",
     "tailwind-merge": "^3.5.0",
     "tailwindcss": "^4.1.18",

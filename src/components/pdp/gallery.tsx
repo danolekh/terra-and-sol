@@ -1,4 +1,6 @@
 import * as React from "react";
+import useEmblaCarousel from "embla-carousel-react";
+import { PhotoProvider, PhotoView } from "react-photo-view";
 import { cn } from "#/lib/utils";
 import type { ProductImage } from "#/lib/loaders";
 
@@ -14,22 +16,59 @@ function imageBackgroundStyle(img: ProductImage): React.CSSProperties {
 
 export function PdpGallery({
   images,
-  activeIndex,
-  onSelect,
-  editionLabel,
+  onActiveIndexChange,
 }: {
   images: readonly ProductImage[];
-  activeIndex: number;
-  onSelect: (i: number) => void;
-  editionLabel?: string;
+  /** Reports the carousel's active slide so callers (e.g. the sticky buy
+   * bar) can mirror the image the shopper is currently viewing. */
+  onActiveIndexChange?: (index: number) => void;
 }) {
-  const [zoom, setZoom] = React.useState<{ x: number; y: number } | null>(null);
-  const mainRef = React.useRef<HTMLDivElement>(null);
+  const [selectedIndex, setSelectedIndex] = React.useState(0);
+
+  const changeRef = React.useRef(onActiveIndexChange);
+  changeRef.current = onActiveIndexChange;
+  React.useEffect(() => {
+    changeRef.current?.(selectedIndex);
+  }, [selectedIndex]);
+  const [emblaMainRef, emblaMainApi] = useEmblaCarousel({ loop: true });
+  const [emblaThumbsRef, emblaThumbsApi] = useEmblaCarousel({
+    containScroll: "keepSnaps",
+    dragFree: true,
+  });
+
+  const onThumbClick = React.useCallback(
+    (index: number) => emblaMainApi?.scrollTo(index),
+    [emblaMainApi],
+  );
+
+  const onSelect = React.useCallback(() => {
+    if (!emblaMainApi || !emblaThumbsApi) return;
+    const index = emblaMainApi.selectedScrollSnap();
+    setSelectedIndex(index);
+    emblaThumbsApi.scrollTo(index);
+  }, [emblaMainApi, emblaThumbsApi]);
+
+  React.useEffect(() => {
+    if (!emblaMainApi) return;
+    onSelect();
+    emblaMainApi.on("select", onSelect).on("reInit", onSelect);
+    return () => {
+      emblaMainApi.off("select", onSelect).off("reInit", onSelect);
+    };
+  }, [emblaMainApi, onSelect]);
+
+  // Reset to the first image whenever the filtered set changes (e.g. the
+  // shopper switches color and a different image set becomes visible).
+  const firstId = images[0]?.id;
+  React.useEffect(() => {
+    if (!emblaMainApi) return;
+    emblaMainApi.scrollTo(0, true);
+    setSelectedIndex(0);
+  }, [emblaMainApi, firstId, images.length]);
 
   if (images.length === 0) {
     return (
-      <div className="grid grid-cols-[64px_1fr] gap-4 max-sm:grid-cols-1">
-        <div className="h-[640px] max-sm:hidden" />
+      <div className="flex flex-col gap-3">
         <div
           className="aspect-[4/5] w-full bg-cream-warm"
           role="img"
@@ -39,109 +78,85 @@ export function PdpGallery({
     );
   }
 
-  const active = images[activeIndex] ?? images[0];
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const r = mainRef.current?.getBoundingClientRect();
-    if (!r) return;
-    const x = ((e.clientX - r.left) / r.width) * 100;
-    const y = ((e.clientY - r.top) / r.height) * 100;
-    setZoom({ x, y });
-  };
-
   return (
-    <div className="grid grid-cols-[64px_1fr] gap-4 max-sm:flex max-sm:flex-col max-sm:gap-2.5">
-      <div className="flex flex-col gap-2.5 max-sm:flex-row max-sm:overflow-x-auto max-sm:order-2 max-sm:gap-2 no-scrollbar">
-        {images.map((img, i) => (
-          <button
-            key={img.id}
-            type="button"
-            onClick={() => onSelect(i)}
-            aria-label={`View ${img.alt}`}
-            className="size-16 p-0 border-none bg-transparent cursor-pointer relative shrink-0 max-sm:size-14"
-          >
-            <div
-              className={cn(
-                "absolute inset-0 transition-opacity",
-                activeIndex === i ? "opacity-100" : "opacity-55 hover:opacity-80",
-              )}
-              style={imageBackgroundStyle(img)}
-            >
-              <img
-                src={img.src}
-                width={64}
-                height={64}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-cover"
-              />
+    <PhotoProvider maskOpacity={0.85}>
+      <div className="flex flex-col gap-3">
+        {/* Main image — swipeable, looping carousel. Click to open fullscreen. */}
+        <div className="overflow-hidden" ref={emblaMainRef}>
+          <div className="flex">
+            {images.map((img, i) => (
+              <div key={img.id} className="relative min-w-0 flex-[0_0_100%]">
+                <PhotoView src={img.src} width={img.width} height={img.height}>
+                  <div
+                    className="relative aspect-[4/5] cursor-zoom-in overflow-hidden bg-cream-warm"
+                    style={imageBackgroundStyle(img)}
+                  >
+                    <img
+                      src={img.src}
+                      srcSet={img.srcSet || undefined}
+                      sizes={img.srcSet ? PDP_MAIN_SIZES : undefined}
+                      width={img.width}
+                      height={img.height}
+                      alt={img.alt}
+                      loading={i === 0 ? "eager" : "lazy"}
+                      fetchPriority={i === 0 ? "high" : undefined}
+                      decoding="async"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                </PhotoView>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Thumbnails — synced, draggable strip below the main image. */}
+        {images.length > 1 && (
+          <div className="overflow-hidden" ref={emblaThumbsRef}>
+            <div className="flex gap-2.5 max-sm:gap-2">
+              {images.map((img, i) => (
+                <button
+                  key={img.id}
+                  type="button"
+                  onClick={() => onThumbClick(i)}
+                  aria-label={`View ${img.alt}`}
+                  aria-current={selectedIndex === i}
+                  className="size-16 p-0 border-none bg-transparent cursor-pointer relative shrink-0 max-sm:size-14"
+                >
+                  <div
+                    className={cn(
+                      "absolute inset-0 transition-opacity",
+                      selectedIndex === i
+                        ? "opacity-100"
+                        : "opacity-55 hover:opacity-80",
+                    )}
+                    style={imageBackgroundStyle(img)}
+                  >
+                    <img
+                      src={img.src}
+                      width={64}
+                      height={64}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div
+                    aria-hidden
+                    className={cn(
+                      "absolute inset-0 border",
+                      selectedIndex === i
+                        ? "border-navy"
+                        : "border-transparent",
+                    )}
+                  />
+                </button>
+              ))}
             </div>
-            <div
-              aria-hidden
-              className={cn(
-                "absolute inset-0 border",
-                activeIndex === i ? "border-navy" : "border-transparent",
-              )}
-            />
-          </button>
-        ))}
-      </div>
-
-      <div
-        ref={mainRef}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={() => setZoom(null)}
-        className={cn(
-          "relative aspect-[4/5] overflow-hidden bg-cream-warm",
-          zoom ? "cursor-zoom-in" : "cursor-default",
-        )}
-      >
-        <div
-          className="absolute inset-0"
-          style={{
-            transform: zoom ? "scale(1.6)" : "scale(1)",
-            transformOrigin: zoom
-              ? `${zoom.x}% ${zoom.y}%`
-              : "center",
-            transition: zoom ? "transform 40ms linear" : "transform 250ms ease",
-            ...imageBackgroundStyle(active),
-          }}
-        >
-          <img
-            src={active.src}
-            srcSet={active.srcSet || undefined}
-            sizes={active.srcSet ? PDP_MAIN_SIZES : undefined}
-            width={active.width}
-            height={active.height}
-            alt={active.alt}
-            loading="eager"
-            fetchPriority="high"
-            decoding="async"
-            className="h-full w-full object-cover"
-          />
-        </div>
-
-        {editionLabel && (
-          <div className="absolute top-4 left-4 bg-paper/95 px-3 py-1.5 text-[10px] tracking-[0.16em] uppercase font-bold text-navy">
-            {editionLabel}
-          </div>
-        )}
-
-        <div className="absolute bottom-4 right-4 bg-paper/95 px-2.5 py-1.5 text-[11px] text-navy font-mono">
-          {String(activeIndex + 1).padStart(2, "0")} /{" "}
-          {String(images.length).padStart(2, "0")}
-        </div>
-
-        {!zoom && (
-          <div className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 bg-paper/95 px-3 py-1.5 text-[10px] tracking-[0.12em] uppercase font-semibold text-ink-soft">
-            <span className="text-sm" aria-hidden>
-              ⤢
-            </span>{" "}
-            Hover to zoom
           </div>
         )}
       </div>
-    </div>
+    </PhotoProvider>
   );
 }
