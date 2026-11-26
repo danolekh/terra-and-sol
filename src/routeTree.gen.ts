@@ -12,12 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as JournalIndexRouteImport } from './routes/journal/index'
 import { Route as CollectionIndexRouteImport } from './routes/collection/index'
-import { Route as ArtisansIndexRouteImport } from './routes/artisans/index'
 import { Route as JournalSlugRouteImport } from './routes/journal/$slug'
 import { Route as DevPickersRouteImport } from './routes/dev/pickers'
 import { Route as CollectionAllRouteImport } from './routes/collection/all'
 import { Route as CollectionSlugRouteImport } from './routes/collection/$slug'
-import { Route as ArtisansSlugRouteImport } from './routes/artisans/$slug'
 import { Route as ProductSlugIndexRouteImport } from './routes/product/$slug/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -33,11 +31,6 @@ const JournalIndexRoute = JournalIndexRouteImport.update({
 const CollectionIndexRoute = CollectionIndexRouteImport.update({
   id: '/collection/',
   path: '/collection/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ArtisansIndexRoute = ArtisansIndexRouteImport.update({
-  id: '/artisans/',
-  path: '/artisans/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JournalSlugRoute = JournalSlugRouteImport.update({
@@ -60,11 +53,6 @@ const CollectionSlugRoute = CollectionSlugRouteImport.update({
   path: '/collection/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ArtisansSlugRoute = ArtisansSlugRouteImport.update({
-  id: '/artisans/$slug',
-  path: '/artisans/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ProductSlugIndexRoute = ProductSlugIndexRouteImport.update({
   id: '/product/$slug/',
   path: '/product/$slug/',
@@ -73,24 +61,20 @@ const ProductSlugIndexRoute = ProductSlugIndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/artisans/$slug': typeof ArtisansSlugRoute
   '/collection/$slug': typeof CollectionSlugRoute
   '/collection/all': typeof CollectionAllRoute
   '/dev/pickers': typeof DevPickersRoute
   '/journal/$slug': typeof JournalSlugRoute
-  '/artisans/': typeof ArtisansIndexRoute
   '/collection/': typeof CollectionIndexRoute
   '/journal/': typeof JournalIndexRoute
   '/product/$slug/': typeof ProductSlugIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/artisans/$slug': typeof ArtisansSlugRoute
   '/collection/$slug': typeof CollectionSlugRoute
   '/collection/all': typeof CollectionAllRoute
   '/dev/pickers': typeof DevPickersRoute
   '/journal/$slug': typeof JournalSlugRoute
-  '/artisans': typeof ArtisansIndexRoute
   '/collection': typeof CollectionIndexRoute
   '/journal': typeof JournalIndexRoute
   '/product/$slug': typeof ProductSlugIndexRoute
@@ -98,12 +82,10 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/artisans/$slug': typeof ArtisansSlugRoute
   '/collection/$slug': typeof CollectionSlugRoute
   '/collection/all': typeof CollectionAllRoute
   '/dev/pickers': typeof DevPickersRoute
   '/journal/$slug': typeof JournalSlugRoute
-  '/artisans/': typeof ArtisansIndexRoute
   '/collection/': typeof CollectionIndexRoute
   '/journal/': typeof JournalIndexRoute
   '/product/$slug/': typeof ProductSlugIndexRoute
@@ -112,36 +94,30 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/artisans/$slug'
     | '/collection/$slug'
     | '/collection/all'
     | '/dev/pickers'
     | '/journal/$slug'
-    | '/artisans/'
     | '/collection/'
     | '/journal/'
     | '/product/$slug/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/artisans/$slug'
     | '/collection/$slug'
     | '/collection/all'
     | '/dev/pickers'
     | '/journal/$slug'
-    | '/artisans'
     | '/collection'
     | '/journal'
     | '/product/$slug'
   id:
     | '__root__'
     | '/'
-    | '/artisans/$slug'
     | '/collection/$slug'
     | '/collection/all'
     | '/dev/pickers'
     | '/journal/$slug'
-    | '/artisans/'
     | '/collection/'
     | '/journal/'
     | '/product/$slug/'
@@ -149,12 +125,10 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  ArtisansSlugRoute: typeof ArtisansSlugRoute
   CollectionSlugRoute: typeof CollectionSlugRoute
   CollectionAllRoute: typeof CollectionAllRoute
   DevPickersRoute: typeof DevPickersRoute
   JournalSlugRoute: typeof JournalSlugRoute
-  ArtisansIndexRoute: typeof ArtisansIndexRoute
   CollectionIndexRoute: typeof CollectionIndexRoute
   JournalIndexRoute: typeof JournalIndexRoute
   ProductSlugIndexRoute: typeof ProductSlugIndexRoute
@@ -181,13 +155,6 @@ declare module '@tanstack/react-router' {
       path: '/collection'
       fullPath: '/collection/'
       preLoaderRoute: typeof CollectionIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/artisans/': {
-      id: '/artisans/'
-      path: '/artisans'
-      fullPath: '/artisans/'
-      preLoaderRoute: typeof ArtisansIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/journal/$slug': {
@@ -218,13 +185,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CollectionSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/artisans/$slug': {
-      id: '/artisans/$slug'
-      path: '/artisans/$slug'
-      fullPath: '/artisans/$slug'
-      preLoaderRoute: typeof ArtisansSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/product/$slug/': {
       id: '/product/$slug/'
       path: '/product/$slug'
@@ -237,12 +197,10 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  ArtisansSlugRoute: ArtisansSlugRoute,
   CollectionSlugRoute: CollectionSlugRoute,
   CollectionAllRoute: CollectionAllRoute,
   DevPickersRoute: DevPickersRoute,
   JournalSlugRoute: JournalSlugRoute,
-  ArtisansIndexRoute: ArtisansIndexRoute,
   CollectionIndexRoute: CollectionIndexRoute,
   JournalIndexRoute: JournalIndexRoute,
   ProductSlugIndexRoute: ProductSlugIndexRoute,
